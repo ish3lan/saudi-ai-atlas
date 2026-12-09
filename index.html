@@ -379,6 +379,7 @@ details.card summary { cursor: pointer; }
   </div>
   <div class="about" style="margin-top:28px">
     <div class="card"><h3>Method and limits</h3><ul id="method"></ul></div>
+    <div class="card" id="privacy" hidden><h3>Visit statistics</h3><p class="hint">If you allow it, this site counts visits with Google Analytics, which sets cookies. Nothing is counted unless you accept. <button class="btn" type="button" id="consent-reset">Change my choice</button></p></div>
     <section class="card" id="self-panel">
     <h3>Add yourself, or correct an entry</h3>
     <p class="hint">Missing from the atlas, or is something about you wrong? Papers often state no Saudi link, and some entries here are still being checked. Tell us below. The atlas owner reads every message and updates the atlas by hand; nothing you send appears automatically.</p>
@@ -1073,6 +1074,38 @@ boot();
     }, 300);
   });
   setKind("Add me");
+})();
+</script>
+<div id="consent" role="dialog" aria-label="Visit statistics" hidden>
+  <p>May we count your visit with Google Analytics? It sets cookies and tells us only how the site is used.</p>
+  <div><button class="btn primary" type="button" data-c="yes">Accept</button> <button class="btn" type="button" data-c="no">Decline</button></div>
+</div>
+<style>
+#consent { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100% - 24px)); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line2); color: var(--ink); font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+#consent[hidden] { display: none; }
+#consent p { margin: 0; flex: 1 1 260px; }
+</style>
+<script>
+// Analytics: only on the GitHub Pages site, only after the visitor accepts. The Claude artifact never loads it.
+(() => {
+  const GA_ID = "G-EN153001MG", K = "atlas-consent";
+  if (!/\.github\.io$/.test(location.hostname) || !/^G-[A-Z0-9]{6,}$/.test(GA_ID) || GA_ID === "G-PLACEHOLDER") return;
+  const box = document.getElementById("consent"), priv = document.getElementById("privacy");
+  if (priv) priv.hidden = false;
+  let loaded = false;
+  const load = () => {
+    if (loaded) return; loaded = true;
+    const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID; document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date()); gtag("config", GA_ID);
+    addEventListener("hashchange", () => gtag("event", "page_view", { page_location: location.href, page_title: document.title + " " + location.hash }));
+  };
+  const ask = () => { box.hidden = false; };
+  const v = localStorage.getItem(K);
+  if (v === "yes") load(); else if (v !== "no") ask();
+  box.addEventListener("click", e => { const c = e.target.dataset && e.target.dataset.c; if (!c) return; localStorage.setItem(K, c); box.hidden = true; if (c === "yes") load(); });
+  const r = document.getElementById("consent-reset");
+  if (r) r.onclick = () => { localStorage.removeItem(K); if (loaded) { document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_ga/.test(n)).forEach(n => { document.cookie = n + "=; Max-Age=0; path=/; domain=." + location.hostname.split(".").slice(-2).join("."); document.cookie = n + "=; Max-Age=0; path=/"; }); location.reload(); } else ask(); };
 })();
 </script>
 </body>
