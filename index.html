@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saudi AI Research Atlas</title>
+<meta name="claude:search" content="An interactive atlas of Saudi AI researchers, found mostly through links their papers state to Saudi Arabia: an affiliation, an email or a sponsor acknowledgement. Turn a globe with arcs from Saudi Arabia to hosts abroad, explore a sky of dots with one dot per researcher grouped by field, institution, city or year, read trend charts by venue and field, search the researcher directory, and send an entry or a correction through a form. Also called a research atlas, researcher map or bibliometric dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reem+Kufi:wght@600&display=swap">
+<style>
+/* IDEA: a night sky over the Kingdom. One dark world by choice (single theme):
+   a globe you can turn, and a sky where every researcher is one point of light.
+   Sand marks what is Saudi, sky blue what is abroad; field hues are data only. */
+:root {
+  color-scheme: dark;
+  --night: #070b1a; --deep: #0b1130; --panel: #10183d; --panel2: #18224f;
+  --line: rgba(190,205,255,.14); --line2: rgba(190,205,255,.3);
+  --ink: #eef1fb; --mute: #a9b2d6; --dim: #7f89b3;
+  --sand: #f0c987; --sand-ink: #2a1d05; --sky: #7cc4ff;
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --kufi: "Reem Kufi", "IBM Plex Sans Arabic", sans-serif;
+  --pad: clamp(16px, 4vw, 40px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 16px/1.5 var(--body);
+  background-image: radial-gradient(1200px 700px at 85% -10%, rgba(70,96,200,.22), transparent 60%), radial-gradient(900px 600px at -10% 30%, rgba(240,201,135,.06), transparent 60%);
+  background-attachment: fixed; min-height: 100vh; overflow-x: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--sand); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+/* ---- chrome */
+header.top { position: sticky; top: 0; z-index: 30; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 var(--pad); background: rgba(7,11,26,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); min-width: 0; }
+.brand .ar { font: 600 24px/1 var(--kufi); color: var(--sand); }
+.brand .en { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+.fbtn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: transparent; border: 1px solid var(--line2); font-size: 14px; }
+.fbtn:hover { border-color: var(--sand); }
+.fbtn b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--sand); color: var(--sand-ink); font: 500 12px var(--mono); }
+nav.tabs { position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: rgba(9,14,34,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs a { display: grid; justify-items: center; gap: 2px; padding: 9px 4px 8px; color: var(--dim); text-decoration: none; font-size: 12px; }
+nav.tabs a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+nav.tabs a[aria-current] { color: var(--sand); }
+main { padding: 0 var(--pad) 110px; max-width: 1440px; margin: 0 auto; }
+@media (min-width: 860px) {
+  nav.tabs { top: 0; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); height: 56px; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; padding: 0; display: flex; gap: 4px; align-items: center; }
+  nav.tabs a { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--mute); }
+  nav.tabs a svg { width: 17px; height: 17px; }
+  nav.tabs a:hover { color: var(--ink); }
+  nav.tabs a[aria-current] { background: rgba(240,201,135,.12); color: var(--sand); }
+  main { padding-bottom: 64px; }
+}
+@media (max-width: 420px) { .brand .en { display: none; } .brand::after { content: "Saudi AI Atlas"; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); } }
+.view { display: none; padding-top: clamp(20px, 4vw, 44px); }
+.view.on { display: block; animation: rise .5s ease both; }
+@keyframes rise { from { transform: translateY(8px); } to { transform: none; } }
+#loading { padding: 80px 0; text-align: center; color: var(--mute); }
+
+/* ---- type */
+.eyebrow { display: flex; align-items: baseline; gap: 10px; font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--sand); margin-bottom: 14px; }
+.eyebrow span { font: 600 17px/1 var(--kufi); letter-spacing: 0; color: var(--mute); }
+h1 { font: 400 clamp(36px, 6.2vw, 74px)/1.02 var(--display); letter-spacing: -.01em; }
+h1 b { font-weight: 400; font-style: italic; color: var(--sand); }
+h2 { font: 400 clamp(24px, 3vw, 32px)/1.1 var(--display); }
+h3 { font: 600 15px/1.3 var(--body); }
+.lede { color: var(--mute); max-width: 62ch; margin-top: 16px; font-size: clamp(15px, 1.3vw, 17px); }
+.lede b { color: var(--ink); font-weight: 500; }
+.hint, .sub { color: var(--dim); font-size: 13.5px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---- controls */
+.btn { height: 38px; padding: 0 16px; border-radius: 999px; background: transparent; border: 1px solid var(--line2); font-size: 14px; white-space: nowrap; }
+.btn:hover { border-color: var(--sand); color: var(--sand); }
+.btn.primary { background: var(--sand); border-color: var(--sand); color: var(--sand-ink); font-weight: 600; }
+.btn.primary:hover { color: var(--sand-ink); filter: brightness(1.08); }
+.btn:disabled { opacity: .5; cursor: default; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(16,24,61,.85); border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+.seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--mute); font-size: 13.5px; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--sand); color: var(--sand-ink); font-weight: 600; }
+select, input[type="search"], input:not([type]), input[type="text"] { height: 40px; padding: 0 12px; border-radius: 10px; background: var(--deep); border: 1px solid var(--line2); min-width: 0; }
+textarea { font: inherit; color: inherit; padding: 10px 12px; border-radius: 10px; background: var(--deep); border: 1px solid var(--line2); min-width: 0; resize: vertical; }
+#addform .seg { margin-top: 4px; }
+#addform [hidden] { display: none; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+a.btn[aria-disabled="true"] { opacity: .55; }
+select:hover, input:hover { border-color: var(--mute); }
+.chip { height: 32px; padding: 0 12px; border-radius: 999px; background: none; border: 1px solid var(--line2); color: var(--mute); font-size: 13px; }
+.chip[aria-pressed="true"] { background: rgba(240,201,135,.14); border-color: var(--sand); color: var(--sand); }
+.chip.part { border-style: dashed; border-color: var(--sand); color: var(--sand); }
+.tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; padding: 8px 10px; border-radius: 10px; background: rgba(7,11,26,.94); border: 1px solid var(--line2); font-size: 13px; line-height: 1.35; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.tip b { display: block; font-weight: 600; }
+.tip span { color: var(--mute); }
+
+/* ---- where */
+.hero { display: grid; gap: 20px; grid-template-areas: "head" "globe" "card" "more"; }
+.hero-more { grid-area: more; min-width: 0; }
+.hero-more .lede { margin-top: 0; }
+.hero-head { grid-area: head; min-width: 0; }
+.globe-wrap { grid-area: globe; position: relative; justify-self: center; width: min(100%, 760px); }
+#placecard { grid-area: card; }
+#globe { display: block; width: 100%; aspect-ratio: 1; touch-action: pan-y; cursor: grab; border-radius: 50%; transition: box-shadow .6s; }
+.globe-wrap.zoomed #globe { box-shadow: 0 0 0 1px var(--line2), 0 0 70px rgba(108,150,255,.28); }
+#globe.grabbing { cursor: grabbing; }
+#pre { margin: 2px 0 16px; }
+.globe-wrap .seg { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); }
+.glegend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin-top: 12px; font-size: 12.5px; color: var(--mute); }
+.glegend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.glegend i.ln { width: 18px; height: 0; border-radius: 0; border-top: 2px solid; vertical-align: middle; }
+.glegend i.ln.dash { border-top-style: dashed; }
+@media (min-width: 980px) {
+  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head globe" "more globe" "card globe"; grid-template-rows: auto auto 1fr; column-gap: 40px; align-items: start; }
+  .hero-head { padding-top: 24px; }
+  .globe-wrap { justify-self: end; }
+}
+.tl { margin-top: 26px; max-width: 520px; }
+.tlrow { display: flex; align-items: flex-end; gap: 12px; }
+.playbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--sand); background: rgba(240,201,135,.1); color: var(--sand); display: grid; place-items: center; }
+.playbtn:hover { background: rgba(240,201,135,.22); }
+.playbtn svg { width: 16px; height: 16px; fill: currentColor; }
+.tlbars { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 84px; }
+.yb { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 5px; background: none; border: 0; padding: 0; color: var(--dim); font: 400 11px var(--mono); }
+.yb i { display: block; border-radius: 4px 4px 0 0; background: rgba(190,205,255,.2); min-height: 2px; transition: height .4s, background .2s; }
+.yb[aria-pressed="true"] { color: var(--ink); }
+.yb[aria-pressed="true"] i { background: var(--sand); }
+.yb:hover i { background: var(--line2); } .yb[aria-pressed="true"]:hover i { background: #f7dcab; }
+.tlnote { margin-top: 8px; }
+.pcard { background: linear-gradient(180deg, var(--panel), rgba(16,24,61,.5)); border: 1px solid var(--line); border-radius: 18px; padding: 18px; max-width: 520px; }
+.pcard .pc-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.pcard h2 { font-size: 30px; }
+.pcard .x { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line2); background: none; font-size: 16px; line-height: 1; }
+.pcard ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.pcard li { display: flex; justify-content: space-between; gap: 12px; }
+.pcard li span:last-child { color: var(--mute); font-family: var(--mono); font-size: 13px; }
+.pcard h3 { margin-top: 16px; font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.names { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.names button { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line2); background: none; font-size: 13px; text-align: left; }
+.names button:hover { border-color: var(--sand); color: var(--sand); }
+.places { margin-top: clamp(28px, 5vw, 56px); display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 380px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
+@media (min-width: 980px) { .places { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; } }
+.plist-card { scroll-snap-align: start; border: 1px solid var(--line); border-radius: 18px; padding: 18px 10px 10px; background: rgba(16,24,61,.45); min-width: 0; }
+.plist-card h3 { padding: 0 8px; font: 400 24px/1.1 var(--display); }
+.plist-card .hint { padding: 2px 8px 10px; }
+.rank { display: grid; max-height: 392px; overflow-y: auto; }
+.rank button { position: relative; display: grid; grid-template-columns: 22px 1fr auto; align-items: baseline; gap: 8px; padding: 9px 8px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 14px; }
+.rank button:hover { background: rgba(190,205,255,.08); }
+.rank .rk { font: 400 11px var(--mono); color: var(--dim); }
+.rank .nm small { display: block; color: var(--dim); font-size: 12px; }
+.rank .ct { font: 500 13px var(--mono); }
+.rank .bar { position: absolute; left: 38px; right: 8px; bottom: 3px; height: 2px; border-radius: 2px; background: rgba(190,205,255,.1); }
+.rank .bar i { display: block; height: 100%; border-radius: 2px; }
+
+/* ---- who */
+.vhead { max-width: 900px; }
+.skybar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; }
+.skybar .find { flex: 1 1 220px; display: flex; }
+.skybar .find input { width: 100%; border-radius: 999px; padding: 0 16px; }
+.sky-wrap { position: relative; margin-top: 14px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #0f1740, #080c20 70%); }
+#sky { display: block; width: 100%; height: clamp(430px, 72vh, 760px); touch-action: pan-y; }
+#glabels { position: absolute; inset: 0; pointer-events: none; }
+.gl { position: absolute; transform: translate(-50%, -100%); padding: 2px 8px; border-radius: 999px; background: rgba(7,11,26,.72); font-size: 12px; white-space: nowrap; color: var(--ink); transition: left .9s cubic-bezier(.65,0,.35,1), top .9s cubic-bezier(.65,0,.35,1), opacity .4s; }
+.gl b { font: 400 11px var(--mono); color: var(--mute); margin-left: 4px; }
+.gl i, .legend i, .row i, .fchip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fchip { display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: none; font-size: 12.5px; color: var(--mute); }
+.fchip:hover { border-color: var(--line2); color: var(--ink); }
+.fchip[aria-pressed="true"] { border-color: var(--sand); color: var(--ink); background: rgba(240,201,135,.1); }
+.fchip b { font: 400 11px var(--mono); color: var(--dim); margin-left: 6px; }
+.dir-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-top: clamp(32px, 5vw, 56px); }
+.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 420px) { .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.row { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 18px 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(16,24,61,.45); text-align: center; min-height: 100%; }
+.row:hover { background: rgba(190,205,255,.07); border-color: var(--line2); }
+.row:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+.face { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: var(--deep); box-shadow: 0 0 0 2px var(--fc, var(--line2)); overflow: hidden; font: 500 22px var(--display); color: var(--sand); letter-spacing: .02em; }
+.face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.row .rn { font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.row .rm { color: var(--dim); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.row .rc { font: 400 11.5px var(--mono); color: var(--mute); margin-top: 2px; }
+.dir-more { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#more { margin: 20px auto 0; display: block; }
+
+/* ---- trends */
+.chart { margin: clamp(28px, 5vw, 56px) 0 0; padding: clamp(16px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: 22px; background: rgba(16,24,61,.45); position: relative; }
+.chart .hint { margin-top: 4px; max-width: 70ch; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 4px; font-size: 13px; color: var(--mute); }
+.keys i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart svg text { fill: var(--dim); font: 400 11px var(--mono); }
+.chart svg .grid line { stroke: rgba(190,205,255,.1); }
+.chart svg .hit { fill: transparent; } .chart svg .hit:hover { fill: rgba(190,205,255,.06); }
+.smalls { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+@media (min-width: 980px) { .smalls { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.sm { display: grid; gap: 2px; padding: 12px 12px 8px; border-radius: 14px; border: 1px solid var(--line); background: none; text-align: left; min-width: 0; }
+.sm:hover { border-color: var(--line2); }
+.sm[aria-pressed="true"] { border-color: var(--sand); background: rgba(240,201,135,.08); }
+.sm .t { font-size: 13px; color: var(--mute); display: flex; align-items: center; }
+.sm .t i { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.sm .v { font: 400 28px/1 var(--display); }
+.sm .v small { font: 400 11px var(--mono); color: var(--dim); margin-left: 6px; }
+.heat { overflow-x: auto; margin-top: 14px; }
+.heat table { border-collapse: separate; border-spacing: 2px; width: 100%; font: 400 12px var(--mono); }
+.heat th { font-weight: 400; color: var(--dim); text-align: left; white-space: nowrap; padding: 4px 8px 4px 0; }
+.heat td { text-align: center; padding: 7px 4px; border-radius: 4px; min-width: 40px; }
+
+/* ---- about, form */
+.about { display: grid; gap: 18px; max-width: 900px; }
+.card { border: 1px solid var(--line); border-radius: 18px; padding: clamp(16px, 2.4vw, 24px); background: rgba(16,24,61,.45); }
+.card h3 { font: 400 26px/1.1 var(--display); margin-bottom: 8px; }
+.card > .hint { margin-bottom: 10px; max-width: 70ch; }
+#method { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 10px; color: var(--mute); font-size: 15px; max-width: 72ch; }
+#method b { color: var(--ink); font-weight: 500; }
+code { font: 400 .92em var(--mono); color: var(--sand); }
+.ff { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.ff label, .papers-in legend { display: grid; gap: 5px; font-size: 13px; color: var(--mute); }
+.ff .wide { grid-column: 1 / -1; }
+.papers-in { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.prow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.chk { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 14px; color: var(--mute); }
+.chk input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--sand); flex: none; }
+.formbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.selflist { display: grid; gap: 10px; }
+.selflist .card { padding: 14px; border-radius: 14px; background: rgba(7,11,26,.5); display: grid; gap: 4px; font-size: 14px; }
+.meta { color: var(--mute); font-size: 13px; }
+.lk, .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--sand); color: var(--sand); vertical-align: middle; }
+.acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+details.card summary { cursor: pointer; }
+.covt { overflow-x: auto; margin-top: 12px; }
+.covt table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.covt th, .covt td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+.covt td.n { text-align: right; font-family: var(--mono); }
+
+/* ---- sheets */
+#scrim { position: fixed; inset: 0; z-index: 40; background: rgba(3,5,14,.6); }
+.sheet { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--line2); border-bottom: 0; border-radius: 22px 22px 0 0;
+  padding: 20px var(--pad) calc(28px + env(safe-area-inset-bottom)); animation: up .32s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes up { from { transform: translateY(40px); } to { transform: none; } }
+@keyframes side { from { transform: translateX(40px); } to { transform: none; } }
+@media (min-width: 860px) { .sheet { left: auto; top: 0; width: 460px; max-height: none; border-radius: 0; border: 0; border-left: 1px solid var(--line2); padding: 28px; animation-name: side; } }
+.sheet-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 6px; }
+.sheet .x { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line2); background: none; font-size: 18px; line-height: 1; }
+.sheet h2 { font-size: clamp(30px, 5vw, 38px); }
+.fgroup { margin-top: 20px; display: grid; gap: 8px; }
+.fgroup > span { font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.yr { display: flex; align-items: center; gap: 8px; }
+.facts { display: grid; gap: 10px; margin: 16px 0 0; font-size: 14.5px; }
+.facts div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; }
+.facts dt { font: 500 11px/1.9 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.facts dd { margin: 0; }
+.ppl { list-style: none; margin: 10px 0 0; padding: 0; display: grid; }
+.ppl li { padding: 11px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.4; }
+.ppl .vy { display: block; font: 400 11px var(--mono); letter-spacing: .06em; color: var(--dim); margin-bottom: 2px; }
+.ppl a { color: var(--ink); text-decoration-color: var(--line2); } .ppl a:hover { color: var(--sand); }
+.ppl .pa { display: block; font-size: 12.5px; color: var(--mute); margin-top: 3px; }
+.ppl li.st { box-shadow: inset 2px 0 0 var(--sand); padding-left: 12px; }
+.ppl li.st .vy { color: var(--sand); }
+.ppl .vy .fa { font-weight: 600; color: var(--ink); }
+.ppl li.op { box-shadow: inset 2px 0 0 var(--line2); padding-left: 12px; }
+.ppl li.op a { color: var(--mute); }
+.phead { display: flex; align-items: center; gap: 14px; }
+.ava { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 2px var(--line2); background: var(--line); }
+.ava.ini { display: grid; place-items: center; font: 500 20px var(--serif, inherit); color: var(--sand); }
+.plinks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; font-size: 13.5px; }
+.plinks a { color: var(--sky); text-decoration: none; } .plinks a:hover { text-decoration: underline; }
+.cos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .cos .chip .num { color: var(--sand); margin-left: 4px; }
+.wy { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.wy li { display: grid; grid-template-columns: 86px 1fr; gap: 10px; }
+.wy .num { color: var(--sand); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#where"><span class="ar" lang="ar" dir="rtl">أطلس</span><span class="en">Saudi AI Research Atlas</span></a>
+  <button class="fbtn" id="fopen" type="button" aria-haspopup="dialog">Filters <b id="fbadge" hidden>0</b></button>
+</header>
+<nav class="tabs" aria-label="Views">
+  <a href="#where" data-v="where"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Where</a>
+  <a href="#who" data-v="who"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.4"/><circle cx="16.5" cy="6.5" r="1.6"/><circle cx="14" cy="15.5" r="3.2"/><circle cx="6" cy="17" r="1.3"/></svg>Who</a>
+  <a href="#trends" data-v="trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 8-10"/><path d="M15 5h5v5"/></svg>Trends</a>
+  <a href="#about" data-v="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</a>
+</nav>
+
+<main>
+<p id="loading">Loading the atlas…</p>
+
+<section class="view" id="v-where" aria-label="Where">
+  <div class="hero">
+    <div class="hero-head">
+      <p class="eyebrow">Where <span lang="ar" dir="rtl">أين</span></p>
+      <h1 id="headline"></h1>
+    </div>
+    <div class="hero-more">
+      <p class="lede" id="subline"></p>
+      <div class="seg" id="pre" role="group" aria-label="Which papers count"><button type="button" data-p="0" aria-pressed="true">Peer-reviewed</button><button type="button" data-p="1" aria-pressed="false">Include arXiv preprints</button></div>
+      <div class="tl">
+        <div class="tlrow">
+          <button class="playbtn" id="play" type="button" aria-label="Play the years"></button>
+          <div class="tlbars" id="tlbars"></div>
+        </div>
+        <p class="hint tlnote" id="tlnote"></p>
+      </div>
+    </div>
+    <div class="globe-wrap">
+      <canvas id="globe" role="img" aria-label="Globe showing where Saudi-linked AI researchers publish from"></canvas>
+      <div class="seg" id="gmode"><button type="button" data-m="world" aria-pressed="true">World</button><button type="button" data-m="sa" aria-pressed="false">Saudi Arabia</button></div>
+    </div>
+    <div id="placecard"></div>
+  </div>
+  <div class="glegend"><span><i style="background:var(--sand)"></i>City in Saudi Arabia</span><span><i style="background:var(--sky)"></i>City abroad</span><span><i class="ln" style="color:var(--sand)"></i>From a named Saudi home institution</span><span><i class="ln dash" style="color:var(--sky)"></i>Other Saudi link, drawn from the centre of the Kingdom</span></div>
+  <div class="places" id="places"></div>
+</section>
+
+<section class="view" id="v-who" aria-label="Who">
+  <div class="vhead">
+    <p class="eyebrow">Who <span lang="ar" dir="rtl">مَن</span></p>
+    <h1 id="who-h"></h1>
+    <p class="lede">A bigger dot means more papers. Colour is the field each person publishes in most. Regroup the sky, tap a dot, or search for a name.</p>
+  </div>
+  <div class="skybar">
+    <div class="seg" id="cmode" role="group" aria-label="Group by"><button type="button" data-m="field" aria-pressed="true">Field</button><button type="button" data-m="inst" aria-pressed="false">Institution</button><button type="button" data-m="city" aria-pressed="false">City</button><button type="button" data-m="year" aria-pressed="false">First paper</button></div>
+    <label class="find"><input id="q" type="search" placeholder="Find a researcher, institution or city" aria-label="Find a researcher, institution or city" autocomplete="off"></label>
+    <button class="btn" id="lucky" type="button">Surprise me</button>
+  </div>
+  <div class="sky-wrap">
+    <canvas id="sky" role="img" aria-label="One dot per researcher, grouped and coloured by field"></canvas>
+    <div id="glabels"></div>
+    <div id="stip" class="tip" hidden></div>
+  </div>
+  <div class="legend" id="flegend"></div>
+  <div class="dir-head">
+    <div><h2 id="dir-h">Directory</h2><p class="hint" id="dir-sub"></p></div>
+    <select id="sort" aria-label="Sort the directory"><option value="papers">Most papers</option><option value="recent">Most recent</option><option value="name">Name</option></select>
+  </div>
+  <div class="rows" id="rows"></div>
+  <button class="btn" id="more" type="button"></button>
+</section>
+
+<section class="view" id="v-trends" aria-label="Trends">
+  <div class="vhead">
+    <p class="eyebrow">Trends <span lang="ar" dir="rtl">اتجاهات</span></p>
+    <h1 id="tline"></h1>
+    <p class="lede" id="tsub"></p>
+  </div>
+  <figure class="chart">
+    <h2>Papers by year</h2>
+    <p class="hint">Each bar is one year, split by venue family. arXiv is the grey segment: many preprints never reach these venues.</p>
+    <div class="keys" id="gkeys"></div>
+    <div id="c-years"></div>
+    <div id="ytip" class="tip" hidden></div>
+  </figure>
+  <figure class="chart">
+    <h2>What they work on</h2>
+    <p class="hint">Papers per year in each field, all on the same scale. Fields are assigned from titles and can be wrong. Tap one to filter the whole atlas.</p>
+    <div class="smalls" id="fields"></div>
+  </figure>
+  <figure class="chart">
+    <h2>Share of each venue</h2>
+    <p class="hint">Percent of a venue's papers that year with one of these researchers as an author. A share compares venues of very different sizes fairly.</p>
+    <div class="heat" id="heat"></div>
+  </figure>
+</section>
+
+<section class="view" id="v-about" aria-label="About">
+  <div class="vhead">
+    <p class="eyebrow">About <span lang="ar" dir="rtl">عن الأطلس</span></p>
+    <h1>Built from what papers <b>say</b></h1>
+    <p class="lede">Every Saudi link here was read from a paper: an affiliation, an email address or an acknowledgement. Each researcher is then followed through their other papers, to show where they were each year.</p>
+  </div>
+  <div class="about" style="margin-top:28px">
+    <div class="card"><h3>Method and limits</h3><ul id="method"></ul></div>
+    <section class="card" id="self-panel">
+    <h3>Add yourself, or correct an entry</h3>
+    <p class="hint">Missing from the atlas, or is something about you wrong? Papers often state no Saudi link, and some entries here are still being checked. Tell us below. The atlas owner reads every message and updates the atlas by hand; nothing you send appears automatically.</p>
+    <form id="addform" novalidate>
+      <div class="seg" id="f-kind" role="group" aria-label="What would you like to do?"><button type="button" data-k="Add me" aria-pressed="true">Add me</button><button type="button" data-k="Correct an entry" aria-pressed="false">Correct an entry</button><button type="button" data-k="Remove me" aria-pressed="false">Remove me</button></div>
+      <div class="ff" style="margin-top:14px">
+        <label class="wide"><span id="f-name-l">Your name, as on your papers</span><input id="f-name" type="text" maxlength="120" autocomplete="name"></label>
+        <label class="k-add">Current institution<input id="f-inst" type="text" maxlength="160" placeholder="e.g. University College London"></label>
+        <label class="k-add">City and country<input id="f-place" type="text" maxlength="120" placeholder="e.g. London, UK"></label>
+        <label class="k-add">Role<select id="f-stage"><option>PhD student</option><option>Master's student</option><option>Postdoc</option><option>Faculty</option><option>Industry researcher</option><option>Other</option></select></label>
+        <label class="k-add">Main field<select id="f-field"><option>LLMs &amp; NLP</option><option>Computer vision</option><option>Reinforcement learning</option><option>Generative models</option><option>Safety, robustness &amp; privacy</option><option>Theory &amp; statistics</option><option>Optimization &amp; efficient ML</option><option>Graphs &amp; geometric DL</option><option>Robotics &amp; embodied AI</option><option>Other ML</option></select></label>
+        <label class="wide k-add">Sponsor or scholarship (optional)<input id="f-sponsor" type="text" maxlength="160" placeholder="e.g. Saudi Aramco, King Saud University, SACM"></label>
+        <label class="wide k-add">Links to your papers or profile (Google Scholar, DBLP, homepage)<textarea id="f-links" rows="3" maxlength="800" placeholder="https://…"></textarea></label>
+        <label class="wide"><span id="f-details-l">Anything else we should know (optional)</span><textarea id="f-details" rows="4" maxlength="1500"></textarea></label>
+        <label class="wide">Email, if we may ask you a question (optional, never shown)<input id="f-email" type="text" inputmode="email" maxlength="160" autocomplete="email"></label>
+      </div>
+      <label class="chk k-add"><input type="checkbox" id="f-showsponsor" checked> Show my sponsor on the atlas</label>
+      <label class="chk k-add"><input type="checkbox" id="f-consent"> I agree that my entry appears on the public atlas.</label>
+      <div class="formbar">
+        <a class="btn primary" id="f-send" href="#" target="_blank" rel="noopener">Send</a>
+        <span id="f-msg" class="hint" role="status"></span>
+      </div>
+      <p class="hint" style="margin-top:10px">Sending opens a Google Forms tab that says “Your response has been recorded”. You can close it.</p>
+    </form>
+  </section>
+
+  
+    <details class="card"><summary><b>What was read</b> <span class="hint">papers checked per venue and year</span></summary><div class="covt"><table><thead><tr><th>Venue</th><th>Year</th><th style="text-align:right">Papers</th><th style="text-align:right">With a Saudi mention</th></tr></thead><tbody id="cov"></tbody></table></div></details>
+  </div>
+</section>
+</main>
+
+<div id="scrim" hidden></div>
+<aside class="sheet" id="fsheet" role="dialog" aria-label="Filters" hidden>
+  <div class="sheet-top"><div><h2>Filters</h2><p class="hint" id="fcount"></p></div><button class="x" type="button" data-close aria-label="Close filters">×</button></div>
+  <div class="fgroup"><span>Venue family</span><div class="chips" id="vgroups"></div></div>
+  <div class="fgroup"><span>Venue</span><div class="chips" id="venues"></div></div>
+  <div class="fgroup"><span>Years</span><div class="yr"><select id="y0" aria-label="From year"></select><span class="hint">to</span><select id="y1" aria-label="To year"></select></div></div>
+  <div class="fgroup"><span>Field</span><select id="field" aria-label="Field"><option value="">All fields</option></select></div>
+  <div class="fgroup"><span>Type of link on the paper</span><div class="chips" id="links"></div></div>
+  <div class="formbar"><button class="btn primary" type="button" data-close>Show results</button><button class="btn" type="button" id="reset">Reset</button></div>
+</aside>
+<aside class="sheet" id="profile" role="dialog" aria-label="Researcher" hidden></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const httpsOnly = u => (typeof u === "string" && u.startsWith("https://")) ? u : "";
+const region = (() => { try { const d = new Intl.DisplayNames(["en"], { type: "region" }); return c => { try { return d.of(c); } catch (e) { return c; } }; } catch (e) { return c => c; } })();
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? "" : "s"}`;
+// venue families and fields: fixed colour per entity (validated categorical order on the night surface)
+const GROUPS = [["ML", ["icml", "neurips", "iclr", "aistats", "uai", "colt", "acml"], "#00a888"], ["NLP", ["acl", "emnlp", "naacl", "eacl", "aacl", "findings", "coling", "lrec", "arabicnlp"], "#338ced"], ["Vision", ["cvpr", "iccv"], "#e76624"], ["General AI", ["aaai", "ijcai"], "#e24d8b"], ["Journals", ["jmlr", "tmlr", "tpami", "ijcv", "tacl", "cl", "aij", "jair"], "#d28e05"], ["arXiv", ["arxiv"], "#7d86a8"]];
+const GROUP_OF = {}; GROUPS.forEach(([g, vs]) => vs.forEach(v => GROUP_OF[v] = g));
+const FIELD = { "LLMs & NLP": ["#338ced", "LLMs & NLP"], "Computer vision": ["#e76624", "Vision"], "Safety, robustness & privacy": ["#00a888", "Safety & privacy"], "Optimization & efficient ML": ["#d28e05", "Optimization"], "Generative models": ["#e24d8b", "Generative"], "Theory & statistics": ["#0aac23", "Theory"], "Reinforcement learning": ["#9887ef", "RL"], "Graphs & geometric DL": ["#eb6263", "Graphs"], "Robotics & embodied AI": ["#c3c9e3", "Robotics"], "Other ML": ["#7d86a8", "Other ML"] };
+const fcol = f => (FIELD[f] || FIELD["Other ML"])[0], fshort = f => (FIELD[f] || [0, f])[1];
+const LINK = { saudi_scholarship: ["Saudi-sponsored", "acknowledges a Saudi sponsor for their own studies or post"], saudi_institution: ["Saudi institution", "lists a Saudi institution"], saudi_institution_abroad: ["Saudi institution, based abroad", "lists a Saudi institution together with a host abroad"], saudi_email: [".sa email", "has a .sa email address"], user_added: ["Added by atlas owner", "confirmed by the atlas owner"], saudi_grant: ["Saudi grant only", "only a project grant from a Saudi funder"], other_paper: ["No stated link", "another paper by this researcher, with no Saudi link stated on it"] };
+const RANK = { saudi_scholarship: 0, saudi_institution: 1, saudi_institution_abroad: 2, saudi_email: 3, user_added: 4, saudi_grant: 5, other_paper: 6 };
+const INST_SHORT = { "King Abdullah University of Science and Technology": "KAUST", "King Fahd University of Petroleum and Minerals": "KFUPM", "Saudi Data and AI Authority (SDAIA)": "SDAIA", "King Salman Global Academy for Arabic Language": "KSGAAL", "King Abdulaziz City for Science and Technology": "KACST" };
+const ishort = n => INST_SHORT[n] || n.replace("University", "Univ.");
+// Search aliases: every institution also answers to its initials (MIT, KSU, CMU, UCL...), plus the usual short names below.
+const STOPW = new Set(["of", "and", "the", "for", "at", "in", "de", "bint", "bin", "ibn"]);
+const acro = n => String(n).replace(/\(.*?\)/g, " ").split(/[\s,\/-]+/).filter(w => /^\p{Lu}/u.test(w) && !STOPW.has(w.toLowerCase())).map(w => w[0]).join("");
+const INST_ALIAS = [[/Imam Mohammad Ibn Saud/i, "IMSIU"], [/Princess Nourah/i, "PNU"], [/Umm Al-?Qura/i, "UQU"], [/Prince Sultan University/i, "PSU"], [/Imam Abdulrahman Bin Faisal/i, "IAU"], [/Massachusetts Institute of Technology/i, "MIT"], [/Carnegie Mellon/i, "CMU"], [/California, Berkeley|UC Berkeley/i, "Berkeley UCB"], [/Mohamed bin Zayed University of Artificial Intelligence/i, "MBZUAI"]];
+const instWords = i => { if (!i) return ""; const g = P.instGeo[i] || []; return [i, g[0] || "", INST_SHORT[i] || "", acro(i), ...INST_ALIAS.filter(([re]) => re.test(i)).map(a => a[1])].join(" "); };
+
+let D, P, W, F = null;
+const S = {};
+const rank = li => RANK[P.linkNames[li]] ?? 9;
+const top = m => { let b = "", bn = -1; for (const [k, v] of m) if (v > bn) { b = k; bn = v; } return b; };
+
+const isPre = v => (D.venueKind || {})[v] === "preprint";
+const defaultVenues = () => new Set(D.venues.filter(v => !isPre(v)));
+const withPre = () => D.venues.some(v => isPre(v) && S.venues.has(v));
+function defaults() {
+  S.venues = defaultVenues(); S.y0 = 2019; S.y1 = D.maxYear; S.field = "";
+  S.links = new Set(P.linkNames.map((n, i) => i));
+}
+function compute() {
+  const rows = [], people = new Map(), papers = new Set(), yearAll = new Map(), fieldYear = new Map();
+  for (const r of P.links) {
+    const [pi, ki, li, inst, cc, home, ai] = r, p = P.papers[ki], y = p[2];
+    if (!S.links.has(li) || !S.venues.has(p[1])) continue;
+    const inY = y >= S.y0 && y <= S.y1, inF = !S.field || p[5] === S.field;
+    if (inY) { const k = p[5] + "|" + y; (fieldYear.get(k) || fieldYear.set(k, new Set()).get(k)).add(ki); }
+    if (!inF) continue;
+    (yearAll.get(y) || yearAll.set(y, new Set()).get(y)).add(ki);
+    if (!inY) continue;
+    rows.push(r); papers.add(ki);
+    let o = people.get(pi);
+    if (!o) people.set(pi, o = { pi, name: P.persons[pi], best: P.best[pi], papers: new Map(), pos: new Map(), aff: new Map(), insts: new Map(), homes: new Set(), abroad: false, last: 0, first: 9999, fc: new Map() });
+    const prev = o.papers.get(ki);
+    if (prev === undefined) o.fc.set(p[5], (o.fc.get(p[5]) || 0) + 1);
+    if (prev === undefined || rank(li) < rank(prev)) o.papers.set(ki, li);
+    if (r[7] != null) o.pos.set(ki, r[7]);
+    if (inst) { o.insts.set(inst, (o.insts.get(inst) || 0) + 1); o.aff.set(ki, [inst, ai]); }
+    if (home) o.homes.add(home);
+    if (cc && cc !== "SA") o.abroad = true;
+    if (y > o.last) o.last = y; if (y < o.first) o.first = y;
+  }
+  // arXiv off: preprints never add people or counts, but still show in the profiles of people in view
+  const preOnly = new Set();
+  if (!withPre()) for (const [pi, ki, li, inst, cc, home, ai, pos] of P.links) {
+    const p = P.papers[ki], y = p[2];
+    if (!isPre(p[1]) || !S.links.has(li) || y < S.y0 || y > S.y1 || (S.field && p[5] !== S.field)) continue;
+    const o = people.get(pi); if (!o) { preOnly.add(pi); continue; }
+    o.pre = o.pre || new Set(); o.pre.add(ki);
+    const prev = o.papers.get(ki); if (prev === undefined || rank(li) < rank(prev)) o.papers.set(ki, li);
+    if (inst && !o.aff.has(ki)) o.aff.set(ki, [inst, ai]);
+    if (pos != null) o.pos.set(ki, pos);
+  }
+  const list = [...people.values()];
+  for (const o of list) {
+    o.n = o.papers.size - (o.pre ? o.pre.size : 0); o.nFirst = [...o.papers.keys()].filter(k => o.pos.get(k) === 1 && !(o.pre && o.pre.has(k))).length; o.field = top(o.fc); o.inst = top(o.insts) || "Place not known";
+    const g = P.instGeo[o.inst]; o.city = g && g[0] ? g[0] : ""; o.cc = g ? g[1] : "";
+    const pf = (P.prof || [])[o.pi], pinst = pf ? [pf.c && pf.c[1], ...(pf.e || []).map(x => x[1])].filter(Boolean) : [];
+    o.key = (o.name + " " + [...o.insts.keys(), ...pinst].map(instWords).join(" ")).toLowerCase();
+    o.nkey = nkey(o.key);
+  }
+  const op = P.linkNames.indexOf("other_paper"), stated = new Set(rows.filter(r => r[2] !== op).map(r => r[1]));
+  F = { rows, people, papers, yearAll, fieldYear, list, stated: stated.size, preOnly: preOnly.size };
+  buildPlaces();
+  C.dirty = true;
+}
+
+// ---------- filters
+function chip(label, on, onClick, cls) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (cls ? " " + cls : ""); b.textContent = label;
+  b.setAttribute("aria-pressed", on); b.onclick = onClick; return b;
+}
+function buildFilters() {
+  $("pre").onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; const on = b.dataset.p === "1"; D.venues.filter(isPre).forEach(v => on ? S.venues.add(v) : S.venues.delete(v)); update(); };
+  const yrs = d3.range(2019, D.maxYear + 1);
+  for (const id of ["y0", "y1"]) $(id).innerHTML = yrs.map(y => `<option>${y}</option>`).join("");
+  Object.keys(FIELD).forEach(f => $("field").insertAdjacentHTML("beforeend", `<option>${esc(f)}</option>`));
+  $("y0").onchange = () => { S.y0 = +$("y0").value; if (S.y0 > S.y1) S.y1 = S.y0; update(); };
+  $("y1").onchange = () => { S.y1 = +$("y1").value; if (S.y1 < S.y0) S.y0 = S.y1; update(); };
+  $("field").onchange = () => { S.field = $("field").value; update(); };
+  $("reset").onclick = () => { stopPlay(); defaults(); update(); };
+  $("fopen").onclick = () => openSheet("fsheet");
+}
+function syncFilters() {
+  const vg = $("vgroups"); vg.innerHTML = "";
+  for (const [g, vs] of GROUPS) {
+    const present = vs.filter(v => D.venues.includes(v)); if (!present.length) continue;
+    const n = present.filter(v => S.venues.has(v)).length;
+    vg.appendChild(chip(g, n === present.length, () => { const all = n === present.length; present.forEach(v => all ? S.venues.delete(v) : S.venues.add(v)); update(); }, n && n < present.length ? "part" : ""));
+  }
+  const vv = $("venues"); vv.innerHTML = "";
+  for (const v of D.venues) vv.appendChild(chip(D.venueNames[v] || v, S.venues.has(v), () => { S.venues.has(v) ? S.venues.delete(v) : S.venues.add(v); update(); }));
+  const lk = $("links"); lk.innerHTML = "";
+  P.linkNames.map((n, i) => i).sort((a, b) => rank(a) - rank(b)).forEach(i => lk.appendChild(chip(LINK[P.linkNames[i]][0], S.links.has(i), () => { S.links.has(i) ? S.links.delete(i) : S.links.add(i); update(); })));
+  $("y0").value = S.y0; $("y1").value = S.y1; $("field").value = S.field;
+  const dv = defaultVenues(), changes = (S.venues.size !== dv.size || [...dv].some(v => !S.venues.has(v))) + (S.y0 !== 2019 || S.y1 !== D.maxYear) + !!S.field + (S.links.size !== P.linkNames.length);
+  document.querySelectorAll("#pre button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.p === "1") === withPre())));
+  $("fbadge").hidden = !changes; $("fbadge").textContent = changes;
+  $("fcount").textContent = `${plural(F.people.size, "researcher")} · ${plural(F.papers.size, "paper")}`;
+}
+
+// ---------- sheets
+let openId = null, lastFocus = null;
+function openSheet(id) {
+  if (openId && openId !== id) $(openId).hidden = true;
+  if (!openId) lastFocus = document.activeElement;
+  openId = id; $(id).hidden = false; $("scrim").hidden = false; $(id).scrollTop = 0;
+  const x = $(id).querySelector(".x"); if (x) x.focus({ preventScroll: true });
+}
+function closeSheet() { if (!openId) return; $(openId).hidden = true; $("scrim").hidden = true; openId = null; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
+document.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target.id === "scrim") closeSheet(); const b = e.target.closest("[data-pi]"); if (b) openProfile(+b.dataset.pi); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+function openProfile(pi) {
+  const o = F.people.get(pi); if (!o) return;
+  const ps = [...o.papers].sort((a, b) => P.papers[b[0]][2] - P.papers[a[0]][2] || P.papers[a[0]][3].localeCompare(P.papers[b[0]][3]));
+  const place = i => { const g = P.instGeo[i]; return esc(i) + (g && g[0] ? ` <span class="hint">${esc(g[0])}${g[1] && g[1] !== "SA" ? ", " + esc(region(g[1])) : ""}</span>` : ""); };
+  const byY = new Map(); for (const [k] of ps) { const y = P.papers[k][2], a = o.aff.get(k); (byY.get(y) || byY.set(y, new Set()).get(y)); if (a) byY.get(y).add(a[0]); }
+  const spans = []; for (const y of [...byY.keys()].sort((a, b) => a - b)) { const set = [...byY.get(y)].sort().join("\u0001"), last = spans[spans.length - 1]; if (last && last.set === set && last.y1 === y - 1) last.y1 = y; else spans.push({ y0: y, y1: y, set }); }
+  const where = spans.map(sp => `<li><span class="num">${sp.y0 === sp.y1 ? sp.y0 : sp.y0 + "–" + sp.y1}</span><span>${sp.set ? sp.set.split("\u0001").map(place).join("<br>") : `<span class="hint">Not known</span>`}</span></li>`).join("");
+  const co = (P.coBy.get(pi) || []).filter(([q]) => F.people.has(q)).sort((a, b) => b[1] - a[1] || P.persons[a[0]].localeCompare(P.persons[b[0]]));
+  const coHtml = co.length ? `<h3 style="margin-top:22px">${plural(co.length, "co-author")} in this atlas</h3><div class="cos">${co.slice(0, 24).map(([q, n, y0, y1]) => `<button type="button" class="chip" data-pi="${q}" title="${plural(n, "shared paper")}, ${y0 === y1 ? y0 : y0 + "–" + y1}">${esc(P.persons[q])} <span class="num">${n}</span></button>`).join("")}${co.length > 24 ? `<span class="hint">and ${co.length - 24} more</span>` : ""}</div>` : "";
+  const dnote = ["Their other papers in these venues were found through DBLP.", "Only papers that state a Saudi link are listed: DBLP has more than one profile under this name.", "Only papers that state a Saudi link are listed: this name was not found in DBLP."][P.dblp[pi]];
+  const fields = [...o.fc].sort((a, b) => b[1] - a[1]).map(([f, n]) => `<span style="white-space:nowrap"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${fcol(f)}"></i>${esc(f)} <span class="hint num">${n}</span></span>`);
+  const filtered = !$("fbadge").hidden;
+  const pf = (P.prof || [])[pi], LN = { homepage: "Homepage", university_page: "University page", scholar: "Google Scholar", orcid: "ORCID", github: "GitHub", twitter: "X" }, DEG = { bachelor: "Bachelor's", master: "Master's", phd: "PhD" };
+  const initials = inits(o.name);
+  const avatar = pf && pf.img ? `<img class="ava" src="${esc(pf.img)}" alt="" width="64" height="64" loading="lazy">` : `<span class="ava ini" aria-hidden="true">${esc(initials)}</span>`;
+  const pfLinks = pf && pf.l.length ? `<p class="plinks">${pf.l.map(([k, u]) => `<a href="${esc(httpsOnly(u))}" target="_blank" rel="noopener">${LN[k] || k}</a>`).join("")}</p>` : "";
+  const pfFacts = pf ? (pf.c && (pf.c[0] || pf.c[1]) ? `<div><dt>Now</dt><dd>${esc([pf.c[0], pf.c[1]].filter(Boolean).join(", "))}${pf.c[2] ? ` <span class="hint">${esc(pf.c[2])}</span>` : ""}</dd></div>` : "")
+    + (pf.e.length ? `<div><dt>Education</dt><dd><ul class="wy">${pf.e.map(([d, i, c, y]) => `<li><span class="num">${esc(DEG[d] || d)}</span><span>${esc(i)}${c ? ` <span class="hint">${esc(c)}${y ? " · " + esc(y) : ""}</span>` : y ? ` <span class="hint">${esc(y)}</span>` : ""}</span></li>`).join("")}</ul></dd></div>` : "") : "";
+  $("profile").innerHTML = `<div class="sheet-top"><div class="phead">${avatar}<div><p class="eyebrow">Researcher</p><h2>${esc(o.name)}</h2></div></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    ${P.linkNames[o.best] === "other_paper" ? `<p style="margin-top:10px"><span class="hint">None of their papers here states a Saudi link.</span></p>` : `<p style="margin-top:10px"><span class="badge" title="${esc(LINK[P.linkNames[o.best]][1])}">${esc(LINK[P.linkNames[o.best]][0])}</span> <span class="hint">${esc(LINK[P.linkNames[o.best]][1])}</span></p>`}
+    ${pfLinks}
+    <dl class="facts">
+      ${pfFacts}
+      <div><dt>Where, by year</dt><dd><ul class="wy">${where}</ul></dd></div>
+      ${o.homes.size ? `<div><dt>Saudi home</dt><dd>${esc([...o.homes].join(", "))}</dd></div>` : ""}
+      <div><dt>Fields</dt><dd style="display:flex;flex-wrap:wrap;gap:4px 14px">${fields.join("")}</dd></div>
+      <div><dt>Years</dt><dd class="num">${o.first === o.last ? o.first : o.first + "–" + o.last}</dd></div>
+    </dl>
+    ${coHtml}
+    <h3 style="margin-top:22px">${o.pre && o.pre.size ? `${plural(ps.length - o.pre.size, "peer-reviewed paper")}, plus ${plural(o.pre.size, "arXiv preprint")}` : plural(ps.length, "paper")}${o.nFirst ? `, ${o.nFirst} as first author` : ""}${filtered ? ` <span class="hint" style="font-weight:400">matching the filters</span>` : ""}</h3><p class="hint">${dnote} Author order comes from OpenAlex and is not known for every paper.</p>
+    <ul class="ppl">${ps.map(([k, li]) => { const p = P.papers[k], u = httpsOnly(p[4]); const a = o.aff.get(k), src = a ? P.affSources[a[1]] : ""; return `<li class="${P.linkNames[li] === "other_paper" ? "op" : "st"}"><span class="vy">${esc(D.venueNames[p[1]] || p[1])} ${p[2]} · ${esc(fshort(p[5]))}${li !== o.best ? " · " + esc(LINK[P.linkNames[li]][0]) : ""}${o.pos.get(k) === 1 ? ` · <b class="fa">First author</b>` : o.pos.get(k) === -1 ? " · Last author" : ""}</span>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(p[3])}</a>` : esc(p[3])}<span class="pa">${a ? esc(ishort(a[0])) + (src === "OpenAlex" ? ` <span title="This place comes from OpenAlex, not from the paper itself">· from OpenAlex</span>` : "") : "Place not known"}</span></li>`; }).join("")}</ul>`;
+  openSheet("profile");
+  C.sel = pi; C.selAt = performance.now(); skyKick();
+}
+
+// ---------- views
+const VIEWS = ["where", "who", "trends", "about"], ALIAS = { overview: "where", researchers: "who" };
+function current() { let h = location.hash.slice(1); h = ALIAS[h] || h; return VIEWS.includes(h) ? h : "where"; }
+function show() {
+  const v = current(); closeSheet();
+  VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  scrollTo(0, 0); draw();
+}
+function update() { compute(); syncFilters(); shown = 60; draw(); }
+function draw() { const v = current(); if (v === "where") drawWhere(); else if (v === "who") drawWho(); else if (v === "trends") drawTrends(); else drawAbout(); }
+
+// ---------- where: globe
+const G = { rot: [-38, -18], zoom: 1, mode: "world", sel: null, hover: null, drag: null, goal: null, idleAt: 0, cities: [], arcs: [], pts: [], raf: 0, stars: [] };
+const C = { mode: "field", nodes: new Map(), rings: [], hover: null, sel: null, selAt: 0, match: null, dirty: true, anim: null, raf: 0, lw: 0, lh: 0 };
+let proj, gpath, land, borders, ksa, grat;
+const KSA = [45, 24];
+function buildPlaces() {
+  const cities = new Map(), arcs = new Map(), insts = new Map();
+  for (const [pi, ki, li, inst, cc, hm] of F.rows) {
+    const g = P.instGeo[inst]; if (!g || g[2] == null) continue;
+    const key = g[0] + "|" + g[1];
+    let c = cities.get(key); if (!c) cities.set(key, c = { key, city: g[0], cc: g[1], ll: [g[3], g[2]], people: new Set(), insts: new Map() });
+    c.people.add(pi); (c.insts.get(inst) || c.insts.set(inst, new Set()).get(inst)).add(pi);
+    let io = insts.get(inst); if (!io) insts.set(inst, io = { name: inst, cc: g[1], city: key, people: new Set() }); io.people.add(pi);
+    if (g[1] !== "SA") {
+      const h = hm && P.instGeo[hm], named = !!(h && h[2] != null), from = named ? [h[3], h[2]] : KSA;
+      const ak = from.join(",") + ">" + key; let a = arcs.get(ak);
+      if (!a) arcs.set(ak, a = { from, to: c.ll, named, people: new Set(), ip: d3.geoInterpolate(from, c.ll), d: d3.geoDistance(from, c.ll), ph: (arcs.size * .381) % 1 });
+      a.people.add(pi);
+    }
+  }
+  G.cities = [...cities.values()].sort((a, b) => b.people.size - a.people.size); G.cityBy = cities; G.insts = [...insts.values()].sort((a, b) => b.people.size - a.people.size);
+  G.arcs = [...arcs.values()];
+  if (G.sel && !cities.has(G.sel)) G.sel = null;
+}
+function fit(cv, st) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  st.w = w; st.h = h; st.dpr = dpr; st.ctx = cv.getContext("2d");
+}
+function setupGlobe() {
+  proj = d3.geoOrthographic().clipAngle(90).precision(.4);
+  land = topojson.feature(W, W.objects.land); borders = topojson.mesh(W, W.objects.countries, (a, b) => a !== b);
+  ksa = topojson.feature(W, W.objects.countries).features.find(f => String(f.id) === "682"); grat = d3.geoGraticule10();
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 150; i++) G.stars.push([rnd(), rnd(), rnd() < .12 ? 1.8 : 1, .15 + rnd() * .55]);
+  const cv = $("globe");
+  const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const pick = (x, y) => { let best = null, bd = 1e9; for (const p of G.pts) { const d = Math.hypot(p.x - x, p.y - y) - p.r; if (d < 9 && d < bd) { bd = d; best = p.c.key; } } return best; };
+  cv.addEventListener("pointerdown", e => { G.drag = { x: e.clientX, y: e.clientY, rot: [...G.rot], moved: false, touch: e.pointerType === "touch" }; G.goal = null; cv.setPointerCapture(e.pointerId); cv.classList.add("grabbing"); });
+  cv.addEventListener("pointermove", e => {
+    if (G.drag) {
+      const dx = e.clientX - G.drag.x, dy = e.clientY - G.drag.y, k = 57.3 / (G.R0 * G.zoom);
+      if (Math.abs(dx) + Math.abs(dy) > 5) G.drag.moved = true;
+      G.rot[0] = G.drag.rot[0] + dx * k; if (!G.drag.touch) G.rot[1] = Math.max(-80, Math.min(80, G.drag.rot[1] - dy * k));
+    } else if (e.pointerType === "mouse") { const [x, y] = at(e); const h = pick(x, y); if (h !== G.hover) { G.hover = h; cv.style.cursor = h ? "pointer" : ""; } }
+    kick();
+  });
+  const end = e => { const d = G.drag; G.drag = null; G.idleAt = performance.now(); cv.classList.remove("grabbing"); if (d && !d.moved && e.type === "pointerup") { const [x, y] = at(e); selectCity(pick(x, y)); } kick(); };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerleave", () => { if (G.hover) { G.hover = null; kick(); } });
+  $("gmode").onclick = e => { const b = e.target.closest("button"); if (!b) return; setMode(b.dataset.m); };
+  new ResizeObserver(() => kick()).observe(cv);
+  document.addEventListener("visibilitychange", kick);
+}
+function setMode(m, keepSel) {
+  G.mode = m; if (!keepSel) { G.sel = null; drawPlaceCard(); }
+  $("gmode").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+  $("globe").parentElement.classList.toggle("zoomed", m === "sa");
+  G.goal = m === "sa" ? { rot: [-44.5, -24], zoom: 4 } : { rot: [-38, -18], zoom: 1 }; kick();
+}
+function selectCity(key) {
+  G.sel = key || null; drawPlaceCard();
+  const c = key && G.cityBy.get(key);
+  if (c) {
+    if (c.cc === "SA" && G.mode === "sa") G.goal = { rot: [-c.ll[0], -c.ll[1]], zoom: 4 };
+    else { if (G.mode === "sa") setMode("world", true); G.goal = { rot: [-c.ll[0], -c.ll[1] * .7], zoom: 1 }; }
+  }
+  kick();
+}
+function kick() { if (!G.raf && current() === "where") G.raf = requestAnimationFrame(frame); }
+function frame(now) {
+  G.raf = 0; if (current() !== "where" || document.hidden || !F) return;
+  const ang = (t, c) => ((t - c + 540) % 360) - 180;
+  let moving = false;
+  if (G.goal) {
+    const f = REDUCED ? 1 : .09, dl = ang(G.goal.rot[0], G.rot[0]), dp = G.goal.rot[1] - G.rot[1], dz = G.goal.zoom - G.zoom;
+    G.rot[0] += dl * f; G.rot[1] += dp * f; G.zoom += dz * f; moving = true;
+    if (Math.abs(dl) < .05 && Math.abs(dp) < .05 && Math.abs(dz) < .004) { G.rot = [...G.goal.rot]; G.zoom = G.goal.zoom; G.goal = null; G.idleAt = now; }
+  } else if (!REDUCED && G.mode === "world" && !G.sel && !G.drag && now - G.idleAt > 3500) {
+    const tl = -(35 + 52 * Math.sin(now / 15000)); G.rot[0] += ang(tl, G.rot[0]) * .012; G.rot[1] += (-18 - G.rot[1]) * .012;
+  }
+  drawGlobe(now);
+  if (!REDUCED || moving) G.raf = requestAnimationFrame(frame);
+}
+function drawGlobe(now) {
+  const cv = $("globe"); fit(cv, G); const { ctx, w, h, dpr } = G; if (!w) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, R0 = Math.min(w, h) / 2 * .8, R = R0 * G.zoom; G.R0 = R0;
+  proj.translate([cx, cy]).scale(R).rotate([G.rot[0], G.rot[1]]); gpath = d3.geoPath(proj, ctx);
+  let g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.22); g.addColorStop(0, "rgba(108,150,255,.36)"); g.addColorStop(1, "rgba(108,150,255,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 7); ctx.fill();
+  g = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .05, cx, cy, R * 1.05); g.addColorStop(0, "#1f2f6d"); g.addColorStop(1, "#0a1030");
+  ctx.beginPath(); gpath({ type: "Sphere" }); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); gpath(grat); ctx.strokeStyle = "rgba(190,205,255,.07)"; ctx.lineWidth = .6; ctx.stroke();
+  ctx.beginPath(); gpath(land); ctx.fillStyle = "#2b3b7c"; ctx.fill();
+  ctx.beginPath(); gpath(borders); ctx.strokeStyle = "rgba(10,16,48,.85)"; ctx.lineWidth = .7; ctx.stroke();
+  if (ksa) { ctx.beginPath(); gpath(ksa); ctx.fillStyle = "rgba(240,201,135,.2)"; ctx.fill(); ctx.strokeStyle = "rgba(240,201,135,.75)"; ctx.lineWidth = 1; ctx.stroke(); }
+  // lifted arcs
+  const rot = d3.geoRotation([G.rot[0], G.rot[1]]), RAD = Math.PI / 180;
+  const p3 = (ll, lift) => { const q = rot(ll), l = q[0] * RAD, p = q[1] * RAD, c = Math.cos(p), x = c * Math.sin(l), y = Math.sin(p), z = c * Math.cos(l), k = 1 + lift; return [cx + R * x * k, cy - R * y * k, z > 0 || (x * x + y * y) * k * k > 1]; };
+  ctx.lineCap = "round";
+  for (const a of G.arcs) {
+    const H = Math.min(.24, .03 + a.d * .14) / Math.sqrt(G.zoom), N = 40;
+    ctx.beginPath(); let pen = false;
+    for (let i = 0; i <= N; i++) { const t = i / N, p = p3(a.ip(t), H * Math.sin(Math.PI * t)); if (!p[2]) { pen = false; continue; } pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; }
+    ctx.setLineDash(a.named ? [] : [3, 5]); ctx.strokeStyle = a.named ? "rgba(240,201,135,.7)" : "rgba(124,196,255,.5)"; ctx.lineWidth = Math.min(2.6, 1 + a.people.size * .2); ctx.stroke();
+    if (!REDUCED) {
+      const t = (now / (2800 + a.d * 2600) + a.ph) % 1;
+      for (let j = 0; j < 7; j++) { const tt = t - j * .013; if (tt < 0) break; const p = p3(a.ip(tt), H * Math.sin(Math.PI * tt)); if (!p[2]) continue; ctx.fillStyle = `rgba(255,246,226,${1 - j / 7})`; ctx.beginPath(); ctx.arc(p[0], p[1], 2.3 - j * .24, 0, 7); ctx.fill(); }
+    }
+  }
+  ctx.setLineDash([]);
+  // cities
+  const center = [-G.rot[0], -G.rot[1]], zoomed = G.zoom > 2; G.pts = [];
+  for (const c of G.cities) { if (d3.geoDistance(c.ll, center) > 1.53) continue; const p = proj(c.ll); if (!p) continue; G.pts.push({ c, x: p[0], y: p[1], r: (2.4 + Math.sqrt(c.people.size) * .44) * (1 + (Math.min(G.zoom, 4) - 1) * .22) }); }
+  for (const p of G.pts) {
+    const sa = p.c.cc === "SA", col = sa ? "240,201,135" : "124,196,255";
+    ctx.fillStyle = `rgba(${col},.16)`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.9 + 2, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(${col},.92)`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(7,11,26,.7)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // labels
+  ctx.font = '500 12px "IBM Plex Sans", system-ui, sans-serif'; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  const boxes = [], label = (p, text, strong) => {
+    const tw = ctx.measureText(text).width, right = p.x + p.r + 6 + tw < w - 4, x = right ? p.x + p.r + 6 : p.x - p.r - 6 - tw, y = p.y, b = [x - 2, y - 9, x + tw + 2, y + 9];
+    if (!strong && boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return;
+    boxes.push(b); ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(7,11,26,.9)"; ctx.strokeText(text, x, y); ctx.fillStyle = strong ? "#fff" : "#dfe5fb"; ctx.fillText(text, x, y);
+  };
+  const strong = G.pts.filter(p => p.c.key === G.sel || p.c.key === G.hover);
+  for (const p of strong) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, 0, 7); ctx.stroke(); label(p, `${p.c.city} · ${plural(p.c.people.size, "researcher")}`, true); }
+  let shownLabels = 0;
+  for (const p of G.pts) { if (strong.includes(p)) continue; if (zoomed ? p.c.cc !== "SA" && shownLabels > 20 : p.c.cc === "SA") continue; if (shownLabels++ > (zoomed ? 26 : 7)) break; label(p, p.c.city, false); }
+}
+
+function drawWhere() {
+  const nPeople = F.people.size, abroadP = F.list.filter(o => o.abroad).length, countries = new Set(G.cities.filter(c => c.cc !== "SA").map(c => c.cc));
+  $("headline").innerHTML = `<b>${fmt(nPeople)}</b> researchers, <b>${fmt(G.cities.length)}</b> cities, one thread back to Saudi Arabia`;
+  $("subline").innerHTML = `Saudi researchers in core AI venues, followed through their ${withPre() ? "papers and arXiv preprints" : "peer-reviewed papers"}${S.y0 === S.y1 ? " in " + S.y0 : ` from ${S.y0} to ${S.y1}`}: <b>${plural(F.papers.size, "paper")}</b>, <b>${fmt(F.stated)}</b> of them stating a Saudi link.${!withPre() && F.preOnly ? ` Another <b>${fmt(F.preOnly)}</b> have only arXiv preprints so far.` : ""} <b>${fmt(abroadP)}</b> of the researchers wrote from <b>${plural(countries.size, "other country").replace("countrys", "countries")}</b>.`;
+  // timeline
+  const yrs = d3.range(2019, D.maxYear + 1), mx = Math.max(1, ...yrs.map(y => (F.yearAll.get(y) || new Set()).size));
+  $("tlbars").innerHTML = yrs.map(y => { const n = (F.yearAll.get(y) || new Set()).size; return `<button class="yb" type="button" data-y="${y}" aria-pressed="${y >= S.y0 && y <= S.y1}" title="${y}: ${plural(n, "paper")}" aria-label="${y}: ${plural(n, "paper")}"><i style="height:${(n / mx * 100).toFixed(1)}%"></i><span>${String(y).slice(2)}</span></button>`; }).join("");
+  $("tlnote").textContent = S.y0 === 2019 && S.y1 === D.maxYear ? "Papers per year. Press play to watch the map fill in, or tap a year." : `Showing ${S.y0 === S.y1 ? S.y0 : S.y0 + "–" + S.y1}. Tap the year again to see every year.`;
+  $("play").innerHTML = playT ? `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="12" rx="1"/><rect x="9" y="2" width="4" height="12" rx="1"/></svg>` : `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z"/></svg>`;
+  $("play").setAttribute("aria-label", playT ? "Pause" : "Play the years");
+  // ranked lists
+  const sa = G.insts.filter(i => i.cc === "SA"), ab = G.insts.filter(i => i.cc !== "SA");
+  const card = (title, sub, rows, col) => { const m = rows.length ? rows[0].n : 1; return `<div class="plist-card"><h3>${title}</h3><p class="hint">${sub}</p><div class="rank">${rows.map((r, i) => `<button type="button" data-city="${esc(r.key)}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="ct">${fmt(r.n)}</span><span class="bar"><i style="width:${(r.n / m * 100).toFixed(1)}%;background:${col}"></i></span></button>`).join("") || `<p class="hint">Nothing matches the filters.</p>`}</div></div>`; };
+  $("places").innerHTML =
+    card("Cities", `${fmt(G.cities.length)} cities, by researchers`, G.cities.map(c => ({ key: c.key, name: c.city, sub: c.cc === "SA" ? "" : region(c.cc), n: c.people.size })), "var(--sand)") +
+    card("Saudi institutions", `${fmt(sa.length)} institutions inside the Kingdom`, sa.map(i => ({ key: i.city, name: i.name, sub: i.city.split("|")[0], n: i.people.size })), "var(--sand)") +
+    card("Hosts abroad", `${fmt(ab.length)} institutions in ${plural(countries.size, "country").replace("countrys", "countries")}`, ab.map(i => ({ key: i.city, name: i.name, sub: i.city.split("|")[0] + ", " + region(i.cc), n: i.people.size })), "var(--sky)");
+  drawPlaceCard(); kick();
+}
+function drawPlaceCard() {
+  const c = G.sel && G.cityBy.get(G.sel);
+  if (!c) { $("placecard").innerHTML = ""; return; }
+  const ppl = [...c.people].map(pi => F.people.get(pi)).filter(Boolean).sort((a, b) => b.n - a.n);
+  $("placecard").innerHTML = `<div class="pcard"><div class="pc-top"><div><p class="eyebrow" style="margin-bottom:8px">${esc(c.cc === "SA" ? "Saudi Arabia" : region(c.cc))}</p><h2>${esc(c.city)}</h2></div><button class="x" type="button" id="pc-x" aria-label="Close ${esc(c.city)}">×</button></div>
+    <ul>${[...c.insts].sort((a, b) => b[1].size - a[1].size).map(([n, s]) => `<li><span>${esc(n)}</span><span>${fmt(s.size)}</span></li>`).join("")}</ul>
+    <h3>${ppl.length > 12 ? "Most papers here" : "Researchers"}</h3><div class="names">${ppl.slice(0, 12).map(o => `<button type="button" data-pi="${o.pi}">${esc(o.name)}</button>`).join("")}</div>
+    ${ppl.length > 12 ? `<p style="margin-top:12px"><a href="#who" id="pc-all">See all ${fmt(ppl.length)} in ${esc(c.city)}</a></p>` : ""}</div>`;
+  $("pc-x").onclick = () => selectCity(null);
+  const all = $("pc-all"); if (all) all.onclick = () => { $("q").value = c.city; setQuery(); };
+}
+let playT = 0;
+function stopPlay() { if (playT) { clearInterval(playT); playT = 0; } }
+function setupWhere() {
+  $("tlbars").onclick = e => { const b = e.target.closest(".yb"); if (!b) return; stopPlay(); const y = +b.dataset.y; if (S.y0 === y && S.y1 === y) { S.y0 = 2019; S.y1 = D.maxYear; } else S.y0 = S.y1 = y; update(); };
+  $("play").onclick = () => {
+    if (playT) { stopPlay(); drawWhere(); return; }
+    S.y0 = 2019; S.y1 = 2019;
+    playT = setInterval(() => { if (S.y1 >= D.maxYear) { stopPlay(); drawWhere(); return; } S.y1++; update(); }, 1100);
+    update();
+  };
+  $("places").onclick = e => { const b = e.target.closest("[data-city]"); if (!b) return; selectCity(b.dataset.city); $("globe").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); };
+}
+
+// ---------- who: the sky
+function groupOf(o) {
+  if (C.mode === "field") return o.field;
+  if (C.mode === "year") return String(o.first);
+  const abroad = o.cc && o.cc !== "SA";
+  if (C.mode === "city") return abroad ? "Abroad" : !o.cc ? "Not placed" : C.topCity.has(o.city) ? o.city : "Other Saudi cities";
+  return C.topInst.has(o.inst) ? ishort(o.inst) : abroad ? "Abroad" : !o.cc ? "Not placed" : "Other Saudi institutions";
+}
+function layoutSky(animate) {
+  const cv = $("sky"); fit(cv, C); const w = C.w, h = C.h; if (!w || !h || !F) return;
+  C.lw = w; C.lh = h; C.dirty = false;
+  const count = (f, keep) => { const m = new Map(); for (const o of F.list) if (keep(o)) m.set(f(o), (m.get(f(o)) || 0) + 1); return new Set([...m].sort((a, b) => b[1] - a[1]).slice(0, w < 600 ? 6 : 9).map(d => d[0])); };
+  C.topInst = count(o => o.inst, o => o.cc === "SA"); C.topCity = count(o => o.city, o => o.cc === "SA");
+  const gm = new Map(); for (const o of F.list) { const k = groupOf(o); (gm.get(k) || gm.set(k, []).get(k)).push(o); }
+  const gs = [...gm].map(([key, arr]) => ({ key, arr }));
+  if (C.mode === "year") gs.sort((a, b) => a.key - b.key); else gs.sort((a, b) => b.arr.length - a.arr.length);
+  let area = 0;
+  for (const g of gs) {
+    const cs = g.arr.map(o => ({ o, r: Math.pow(o.n, .35) + .25 })).sort((a, b) => b.r - a.r);
+    d3.packSiblings(cs); const e = d3.packEnclose(cs); g.cs = cs; g.R = e.r; g.ex = e.x; g.ey = e.y; area += Math.PI * e.r * e.r;
+  }
+  const n = gs.length, asp = w / h, VW = Math.sqrt(area * 2 * asp), VH = VW / asp, ordered = C.mode === "year";
+  const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * asp)))), rws = Math.ceil(n / cols), unit = Math.sqrt(area / Math.max(1, n) / Math.PI);
+  gs.forEach((g, i) => {
+    if (ordered) { g.tx = ((i % cols) + .5) / cols * VW; g.ty = (Math.floor(i / cols) + .5) / rws * VH; g.x = g.tx; g.y = g.ty; }
+    else { g.tx = VW / 2; g.ty = VH / 2; const a = i * 2.4, rr = Math.sqrt(i) * unit * 1.3; g.x = g.tx + Math.cos(a) * rr * Math.max(1, asp); g.y = g.ty + Math.sin(a) * rr * Math.max(1, 1 / asp); }
+  });
+  const pad = Math.sqrt(area) * .05;
+  const sx = ordered ? .25 : Math.min(.3, Math.max(.008, .04 / (asp * asp))), sy = ordered ? .25 : Math.min(.3, Math.max(.008, .04 * asp * asp));
+  d3.forceSimulation(gs).force("c", d3.forceCollide(g => g.R + pad).iterations(4)).force("x", d3.forceX(g => g.tx).strength(sx)).force("y", d3.forceY(g => g.ty).strength(sy)).stop().tick(420);
+  let s = 1, ox = 0, oy = 0, labU = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    const x0 = d3.min(gs, g => g.x - g.R), x1 = d3.max(gs, g => g.x + g.R), y0 = d3.min(gs, g => g.y - g.R - labU), y1 = d3.max(gs, g => g.y + g.R);
+    s = Math.min((w - 24) / (x1 - x0), (h - 24) / (y1 - y0), 7.5); ox = (w - (x1 - x0) * s) / 2 - x0 * s; oy = (h - (y1 - y0) * s) / 2 - y0 * s; labU = 24 / s;
+  }
+  const now = performance.now(), live = new Set();
+  C.rings = gs.map(g => ({ x: ox + g.x * s, y: oy + g.y * s, R: g.R * s }));
+  for (const g of gs) for (const c of g.cs) {
+    const tx = ox + (g.x + c.x - g.ex) * s, ty = oy + (g.y + c.y - g.ey) * s, tr = Math.max(1.1, (c.r - .25) * s), pi = c.o.pi; live.add(pi);
+    let nd = C.nodes.get(pi);
+    if (!nd) C.nodes.set(pi, nd = { pi, x: ox + g.x * s, y: oy + g.y * s, r: 0 });
+    nd.o = c.o; nd.col = fcol(c.o.field); nd.x0 = nd.x; nd.y0 = nd.y; nd.r0 = nd.r; nd.x1 = tx; nd.y1 = ty; nd.r1 = tr; nd.dead = false; nd.delay = ((pi * 37) % 100) * 3.2;
+  }
+  for (const nd of C.nodes.values()) if (!live.has(nd.pi)) { nd.x0 = nd.x; nd.y0 = nd.y; nd.r0 = nd.r; nd.x1 = nd.x; nd.y1 = nd.y; nd.r1 = 0; nd.dead = true; nd.delay = 0; }
+  if (C.hover != null && !live.has(C.hover)) C.hover = null;
+  $("glabels").innerHTML = gs.map(g => `<span class="gl" style="left:${Math.max(46, Math.min(w - 46, ox + g.x * s)).toFixed(1)}px;top:${(oy + (g.y - g.R) * s - 3).toFixed(1)}px">${C.mode === "field" ? `<i style="background:${fcol(g.key)}"></i>` : ""}${esc(C.mode === "field" ? fshort(g.key) : g.key)}<b>${fmt(g.arr.length)}</b></span>`).join("");
+  for (const el of $("glabels").children) { const half = el.offsetWidth / 2 + 4, x = parseFloat(el.style.left); el.style.left = Math.max(half, Math.min(w - half, x)).toFixed(1) + "px"; if (parseFloat(el.style.top) < 22) el.style.top = "22px"; }
+  C.anim = { t0: now, dur: animate && !REDUCED ? 950 : 0 }; skyKick();
+}
+function skyKick() { if (!C.raf && current() === "who") C.raf = requestAnimationFrame(skyFrame); }
+function skyFrame(now) {
+  C.raf = 0; if (current() !== "who") return;
+  let busy = false;
+  if (C.anim) {
+    let done = true;
+    for (const nd of C.nodes.values()) {
+      const u = C.anim.dur ? Math.max(0, Math.min(1, (now - C.anim.t0 - nd.delay) / C.anim.dur)) : 1, e = d3.easeCubicInOut(u);
+      nd.x = nd.x0 + (nd.x1 - nd.x0) * e; nd.y = nd.y0 + (nd.y1 - nd.y0) * e; nd.r = nd.r0 + (nd.r1 - nd.r0) * e; if (u < 1) done = false;
+    }
+    if (done) { for (const nd of [...C.nodes.values()]) if (nd.dead) C.nodes.delete(nd.pi); C.anim = null; } else busy = true;
+  }
+  const { ctx, w, h, dpr } = C; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(190,205,255,.09)"; ctx.lineWidth = 1; for (const r of C.rings) { ctx.beginPath(); ctx.arc(r.x, r.y, r.R + 3, 0, 7); ctx.stroke(); }
+  const by = new Map(); for (const nd of C.nodes.values()) { if (nd.r < .2) continue; const k = nd.col + (C.match && !C.match.has(nd.pi) ? "|d" : ""); (by.get(k) || by.set(k, []).get(k)).push(nd); }
+  for (const [k, arr] of by) { const dim = k.endsWith("|d"); ctx.globalAlpha = dim ? .13 : .95; ctx.fillStyle = dim ? k.slice(0, -2) : k; ctx.beginPath(); for (const nd of arr) { ctx.moveTo(nd.x + nd.r, nd.y); ctx.arc(nd.x, nd.y, Math.max(.6, nd.r - .35), 0, 7); } ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const ring = (pi, col, extra) => { const nd = C.nodes.get(pi); if (!nd) return; ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r + 3 + extra, 0, 7); ctx.stroke(); };
+  if (C.hover != null) ring(C.hover, "#fff", 0);
+  if (C.sel != null && C.nodes.has(C.sel)) {
+    ring(C.sel, "#f0c987", 1);
+    const age = now - C.selAt;
+    if (!REDUCED && age < 3600) { const nd = C.nodes.get(C.sel); for (let i = 0; i < 2; i++) { const u = ((age / 1200) + i * .5) % 1; ctx.strokeStyle = `rgba(240,201,135,${(1 - u) * .8})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r + 4 + u * 34, 0, 7); ctx.stroke(); } busy = true; }
+  }
+  if (busy) C.raf = requestAnimationFrame(skyFrame);
+}
+// names are spelled many ways (Hamdy/Hamdi, Mohammed/Muhammad, Al-Ghamdi/Alghamdi, Kuwaifil/Quwayfili):
+// compare a consonant skeleton as well as the plain text
+const nkey = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(al|el)[\s-]+/g, "$1").replace(/[^a-z0-9\s]/g, " ");
+const skel = s => nkey(s).replace(/\b(al|el)(?=[a-z]{3})/g, "").replace(/q/g, "k").replace(/[aeiouy\s]/g, "").replace(/(.)\1+/g, "$1");
+// Tolerant search: exact text, institution initials as whole words (MIT does not match Smith), the whole-name
+// consonant skeleton, and word by word, so "Subai", "Subaie" and "Sobay" find each other.
+function qmatch(q, exactOnly) {
+  const n = nkey(q).trim(), k = skel(q);
+  if (!n) return null;
+  const short = /^[a-z0-9]{1,4}$/.test(n), re = short ? new RegExp("(^|\\s)" + n) : null;
+  const qw = n.split(/\s+/).map(w => [w, skel(w)]);
+  return (pi, key) => {
+    const kk = key || nkey(P.persons[pi]);
+    if (short ? re.test(kk) : kk.includes(n)) return true;
+    if (exactOnly) return false;
+    if (k.length >= 3 && P.skel[pi].includes(k)) return true;
+    return qw.every(([w, s]) => P.wsk[pi].some(([x, xs]) => x.startsWith(w) || (w.length >= 4 && s.length >= 2 && xs.startsWith(s) && xs.length - s.length <= 1)));
+  };
+}
+function matchSet() {
+  const m = qmatch($("q").value), e = qmatch($("q").value, true);
+  if (!m) { C.exact = null; return null; }
+  C.exact = new Set(F.list.filter(o => e(o.pi, o.nkey)).map(o => o.pi));
+  return new Set(F.list.filter(o => m(o.pi, o.nkey)).map(o => o.pi));
+}
+function inits(name) {
+  const w = String(name).replace(/\b(?:Al|El|al|el)[\s-]+/g, "").replace(/\s+\d+$/, "").split(/[\s.]+/).filter(x => /^\p{L}/u.test(x) && x.length > 1);
+  return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
+}
+function setQuery() { C.match = matchSet(); shown = 60; drawRows(); skyKick(); }
+function setupWho() {
+  const cv = $("sky"), tip = $("stip");
+  const pick = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, slop = e.pointerType === "mouse" ? 4 : 14; let best = null, bd = 1e9; for (const nd of C.nodes.values()) { if (nd.dead || (C.match && !C.match.has(nd.pi))) continue; const d = Math.hypot(nd.x - x, nd.y - y) - nd.r; if (d < slop && d < bd) { bd = d; best = nd; } } return best; };
+  cv.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return; const nd = pick(e), id = nd ? nd.pi : null;
+    if (id !== C.hover) { C.hover = id; cv.style.cursor = nd ? "pointer" : ""; skyKick(); }
+    if (nd) { tip.hidden = false; tip.innerHTML = `<b>${esc(nd.o.name)}</b><span>${esc(ishort(nd.o.inst))} · ${plural(nd.o.n, "paper")}</span>`; const tw = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(C.w - tw - 6, nd.x - tw / 2)) + "px"; tip.style.top = (nd.y - nd.r - tip.offsetHeight - 8 < 4 ? nd.y + nd.r + 10 : nd.y - nd.r - tip.offsetHeight - 8) + "px"; } else tip.hidden = true;
+  });
+  cv.addEventListener("pointerleave", () => { tip.hidden = true; if (C.hover != null) { C.hover = null; skyKick(); } });
+  cv.addEventListener("click", e => { const nd = pick({ clientX: e.clientX, clientY: e.clientY, pointerType: matchMedia("(pointer: coarse)").matches ? "touch" : "mouse" }); if (nd) openProfile(nd.pi); });
+  $("cmode").onclick = e => { const b = e.target.closest("button"); if (!b) return; C.mode = b.dataset.m; $("cmode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); layoutSky(true); };
+  $("q").oninput = setQuery;
+  $("sort").onchange = drawRows; $("more").onclick = () => { shown += 60; drawRows(); };
+  $("lucky").onclick = () => { const pool = C.match ? F.list.filter(o => C.match.has(o.pi)) : F.list; if (pool.length) openProfile(pool[Math.floor(Math.random() * pool.length)].pi); };
+  $("flegend").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; S.field = S.field === b.dataset.f ? "" : b.dataset.f; update(); };
+  let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (current() === "who" && (cv.clientWidth !== C.lw || cv.clientHeight !== C.lh)) layoutSky(false); }, 120); }).observe(cv);
+}
+let shown = 60;
+function drawWho() {
+  $("who-h").innerHTML = `<b>${fmt(F.people.size)}</b> researchers, one point of light each`;
+  const fcn = new Map(); for (const o of F.list) fcn.set(o.field, (fcn.get(o.field) || 0) + 1);
+  $("flegend").innerHTML = Object.keys(FIELD).filter(f => fcn.has(f) || S.field === f).map(f => `<button class="fchip" type="button" data-f="${esc(f)}" aria-pressed="${S.field === f}" title="Show only ${esc(f)} papers"><i style="background:${fcol(f)}"></i>${esc(f)}<b>${fmt(fcn.get(f) || 0)}</b></button>`).join("");
+  if (C.match) C.match = matchSet();
+  if (C.dirty || $("sky").clientWidth !== C.lw) layoutSky(C.nodes.size > 0); else skyKick();
+  drawRows();
+}
+function drawRows() {
+  const sort = $("sort").value; let list = C.match ? F.list.filter(o => C.match.has(o.pi)) : F.list.slice();
+  list.sort(sort === "name" ? (a, b) => a.name.localeCompare(b.name) : sort === "recent" ? (a, b) => b.last - a.last || b.n - a.n : (a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  if (C.match && C.exact) list.sort((a, b) => C.exact.has(b.pi) - C.exact.has(a.pi));  // exact matches first, then spelling variants
+  $("dir-h").textContent = C.match ? `${plural(list.length, "match").replace("matchs", "matches")}` : "Directory";
+  let hidden = 0; const m = C.match && qmatch($("q").value);
+  if (m) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && m(pi)) hidden++;
+  const why = !withPre() ? `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} but ${hidden === 1 ? "has" : "have"} only arXiv preprints so far.` : `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} outside the current filters.`;
+  $("dir-sub").innerHTML = (C.match ? `for “${esc($("q").value.trim())}”, spelling variants included. Everyone else is dimmed in the sky.` : `All ${fmt(list.length)} researchers in the current filters.`)
+    + (hidden ? `<span class="dir-more">${why}${!withPre() ? ` <button class="btn" type="button" id="dir-pre">Include arXiv preprints</button>` : ""}</span>` : "");
+  const dp = $("dir-pre"); if (dp) dp.onclick = () => { D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); };
+  $("rows").innerHTML = list.slice(0, shown).map(o => { const pf = (P.prof || [])[o.pi];
+    return `<button class="row" type="button" data-pi="${o.pi}"><span class="face" style="--fc:${fcol(o.field)}">${pf && pf.img ? `<img src="${esc(pf.img)}" alt="" loading="lazy" width="76" height="76">` : esc(inits(o.name))}</span><span class="rn">${esc(o.name)}</span><span class="rm">${esc(ishort(o.inst))}${o.insts.size > 1 ? ` +${o.insts.size - 1}` : ""} · ${esc(fshort(o.field))}</span><span class="rc">${plural(o.n, "paper")}${o.nFirst ? ` (${o.nFirst} first)` : ""} · ${o.first === o.last ? o.first : o.first + "–" + String(o.last).slice(2)}</span></button>`; }).join("") || `<p class="hint">No researchers match${hidden ? " in this view" : ""}.</p>`;
+  $("more").hidden = list.length <= shown; $("more").textContent = `Show more (${fmt(list.length - shown)} left)`;
+}
+
+// ---------- trends
+function svgChart(el, fn) { el._ro && el._ro.disconnect(); const ro = new ResizeObserver(() => { if (el.clientWidth) fn(el.clientWidth); }); ro.observe(el); el._ro = ro; if (el.clientWidth) fn(el.clientWidth); }
+function drawTrends() {
+  const years = d3.range(S.y0, S.y1 + 1);
+  const byYG = new Map(); for (const ki of F.papers) { const p = P.papers[ki], k = p[2] + "|" + GROUP_OF[p[1]]; byYG.set(k, (byYG.get(k) || 0) + 1); }
+  const groups = GROUPS.filter(([g, vs]) => vs.some(v => S.venues.has(v)));
+  const tot = years.map(y => d3.sum(groups, ([g]) => byYG.get(y + "|" + g) || 0));
+  const x0 = tot[0], x1 = tot[tot.length - 1];
+  $("tline").innerHTML = years.length > 1 && x0 ? (x1 >= x0 ? `<b>${(x1 / x0).toFixed(1)}×</b> the papers of ${years[0]}, by ${years[years.length - 1]}` : `From <b>${fmt(x0)}</b> papers in ${years[0]} to <b>${fmt(x1)}</b> in ${years[years.length - 1]}`) : `<b>${fmt(F.papers.size)}</b> papers${years.length === 1 ? " in " + years[0] : ""}`;
+  $("tsub").textContent = `${plural(F.papers.size, "paper")} by these researchers in the current filters, ${fmt(F.stated)} of them stating a Saudi link. The latest year is still being indexed and may rise.`;
+  $("gkeys").innerHTML = groups.map(([g, , c]) => `<span><i style="background:${c}"></i>${g}</span>`).join("");
+  svgChart($("c-years"), w => {
+    const h = w < 520 ? 250 : 330, m = { l: 38, r: 4, t: 22, b: 26 };
+    const x = d3.scaleBand().domain(years).range([m.l, w - m.r]).paddingInner(.28).paddingOuter(.1), bw = Math.min(64, x.bandwidth());
+    const y = d3.scaleLinear().domain([0, d3.max(tot) || 1]).nice().range([h - m.b, m.t]);
+    let s = `<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Papers by year"><g class="grid">${y.ticks(4).map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join("")}</g>`;
+    years.forEach((yy, i) => {
+      const bx = x(yy) + (x.bandwidth() - bw) / 2; let acc = 0; const segs = groups.map(([g, , c]) => ({ g, c, v: byYG.get(yy + "|" + g) || 0 })).filter(d => d.v);
+      segs.forEach((d, j) => { const yT = y(acc + d.v), yB = y(acc) - (j ? 2 : 0), hh = Math.max(1, yB - yT), last = j === segs.length - 1, r = last ? Math.min(4, hh, bw / 2) : 0;
+        s += last ? `<path fill="${d.c}" d="M${bx},${yT + hh}V${yT + r}Q${bx},${yT} ${bx + r},${yT}H${bx + bw - r}Q${bx + bw},${yT} ${bx + bw},${yT + r}V${yT + hh}Z"/>` : `<rect x="${bx}" y="${yT}" width="${bw}" height="${hh}" fill="${d.c}"/>`; acc += d.v; });
+      if (tot[i]) s += `<text x="${bx + bw / 2}" y="${y(tot[i]) - 7}" text-anchor="middle" style="fill:var(--ink)">${fmt(tot[i])}</text>`;
+      s += `<text x="${bx + bw / 2}" y="${h - 7}" text-anchor="middle">${w < 520 ? "’" + String(yy).slice(2) : yy}</text><rect class="hit" data-i="${i}" x="${x(yy) - x.step() * .14}" y="${m.t - 16}" width="${x.step()}" height="${h - m.b - m.t + 16}"/>`;
+    });
+    const el = $("c-years"), tip = $("ytip"); el.innerHTML = s + "</svg>";
+    el.onpointermove = el.onclick = e => { const r = e.target.closest(".hit"); if (!r) { tip.hidden = true; return; } const i = +r.dataset.i, yy = years[i]; tip.hidden = false;
+      tip.innerHTML = `<b>${yy} · ${plural(tot[i], "paper")}</b>` + groups.map(([g, , c]) => { const v = byYG.get(yy + "|" + g) || 0; return v ? `<span style="display:flex;justify-content:space-between;gap:16px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${c}"></i>${g}</span><span class="num" style="color:var(--ink)">${fmt(v)}</span></span>` : ""; }).join("");
+      const fig = el.parentElement.getBoundingClientRect(), eb = el.getBoundingClientRect(), cx = eb.left - fig.left + x(yy) + x.bandwidth() / 2, tw = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(fig.width - tw - 6, cx - tw / 2)) + "px"; tip.style.top = (eb.top - fig.top + 4) + "px"; };
+    el.onpointerleave = () => tip.hidden = true;
+  });
+  // fields: small multiples on one shared scale
+  const fy = (f, y) => (F.fieldYear.get(f + "|" + y) || new Set()).size;
+  const fmax = Math.max(1, ...Object.keys(FIELD).flatMap(f => years.map(y => fy(f, y))));
+  $("fields").innerHTML = Object.keys(FIELD).map(f => {
+    const vals = years.map(y => fy(f, y)), total = d3.sum(vals), W2 = 140, H2 = 46, c = fcol(f);
+    const px = i => years.length > 1 ? 2 + i / (years.length - 1) * (W2 - 4) : W2 / 2, py = v => H2 - 2 - v / fmax * (H2 - 6);
+    const line = vals.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(" L");
+    return `<button class="sm" type="button" data-f="${esc(f)}" aria-pressed="${S.field === f}" title="${esc(f)}: ${vals.map((v, i) => years[i] + ": " + v).join(", ")}"><span class="t"><i style="background:${c}"></i>${esc(fshort(f))}</span><span class="v">${fmt(total)}<small>papers</small></span>
+      <svg viewBox="0 0 ${W2} ${H2}" height="${H2}" preserveAspectRatio="none" aria-hidden="true"><path d="M${px(0)},${H2 - 2} L${line} L${px(vals.length - 1)},${H2 - 2}Z" fill="${c}" opacity=".18"/><path d="M${line}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <span class="hint num" style="display:flex;justify-content:space-between;font-size:11px"><span>${years[0]}</span><span>${years[years.length - 1]}</span></span></button>`;
+  }).join("");
+  $("fields").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; S.field = S.field === b.dataset.f ? "" : b.dataset.f; update(); };
+  // heatmap: one hue, low to high
+  const cov = new Map(D.coverage.map(([v, y, n]) => [v + "|" + y, n]));
+  const cnt = new Map(); for (const ki of F.papers) { const p = P.papers[ki], k = p[1] + "|" + p[2]; cnt.set(k, (cnt.get(k) || 0) + 1); }
+  const vs = D.venues.filter(v => v !== "arxiv" && S.venues.has(v)).sort((a, b) => GROUPS.findIndex(g => g[1].includes(a)) - GROUPS.findIndex(g => g[1].includes(b)));
+  $("heat").innerHTML = `<table><thead><tr><th></th>${years.map(y => `<th style="text-align:center">${y}</th>`).join("")}</tr></thead><tbody>${vs.map(v => `<tr><th>${esc(D.venueNames[v] || v)}</th>${years.map(y => {
+    const n = cov.get(v + "|" + y); if (!n) return `<td style="color:var(--dim)" title="Not held or not read">·</td>`;
+    const c = cnt.get(v + "|" + y) || 0, r = c / n, a = Math.sqrt(Math.min(1, r / .05));
+    return `<td title="${esc(D.venueNames[v] || v)} ${y}: ${c} of ${fmt(n)} papers" style="background:rgba(240,201,135,${(.05 + a * .95).toFixed(2)});color:${a > .55 ? "var(--sand-ink)" : "var(--mute)"}">${(100 * r).toFixed(r < .1 ? 1 : 0)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+// ---------- about
+function drawAbout() {
+  if (!$("method").childElementCount) $("method").innerHTML = [
+    `<b>Venues:</b> ICML, NeurIPS, ICLR, AISTATS, UAI, COLT, ACML, CVPR, ICCV, AAAI, IJCAI, and from the ACL Anthology ACL, EMNLP, NAACL, EACL, AACL, ACL Findings, COLING, LREC and ArabicNLP/WANLP; the journals JMLR, TMLR, TPAMI, IJCV, TACL, Computational Linguistics, AIJ and JAIR; plus arXiv computer-science preprints, 2019 to ${D.maxYear}.`,
+    `<b>Peer review:</b> counts, the globe and the charts use peer-reviewed conference and journal papers unless you switch on arXiv preprints. A preprint later published in one of these venues is counted once, as the venue paper. Many arXiv-only papers appeared in venues not covered here (ACM, IEEE, workshops), so "arXiv only" does not mean never reviewed. Profiles always list a researcher's preprints, marked arXiv.`,
+    `<b>How:</b> each paper's PDF was read for a Saudi institution among its affiliations, a <code>.sa</code> email, or an acknowledgement naming a Saudi sponsor or funder, and each link was tied to a specific author. ICLR and NeurIPS 2025–26 come from the conferences' own author lists, so their acknowledgements are not seen.`,
+    `<b>Core AI only:</b> ${fmt(D.appliedExcluded || 0)} papers that apply AI to another field (medicine, remote sensing, networking) were left out.`,
+    `<b>Who is in:</b> ${fmt(P.persons.length)} researchers. Each was found through a Saudi link on a paper (sponsor, institution, email or grant) or a Saudi family name, and then checked against their own pages. Anyone whose pages point to another nationality is removed, including international staff at Saudi institutions. For many people the pages say nothing either way, so some entries will be wrong: please tell us through “Add yourself, or correct an entry” below.`,
+    `<b>Co-authors:</b> a profile lists the people in this atlas who share papers with that researcher, from DBLP author lists in any venue, so the count can exceed the papers shown.`,
+    `<b>Their other papers:</b> ${fmt(P.dblp.filter(d => d === 0).length)} researchers were matched to one DBLP profile through their linked papers, and their other papers in the same venues from 2019 were added, marked “No stated link”. The other ${fmt(P.dblp.filter(d => d !== 0).length)} show only their linked papers, because DBLP has several profiles under the name or none.`,
+    `<b>Where they were:</b> each paper is placed at that author's own affiliation on that paper, read from the paper itself, or taken from OpenAlex where a profile marks it so (an earlier check found about 1 in 10 OpenAlex places wrong). ${fmt(P.links.filter(r => !r[3]).length)} paper places are not known and are left off the map.`,
+    `<b>Types of link:</b> ${Object.values(LINK).map(([n, d]) => `${esc(n)}: ${esc(d)}`).join("; ")}.`,
+    `<b>On the globe:</b> a solid arc runs from a researcher's named Saudi home institution to their host abroad. A dashed arc marks any other Saudi link abroad, such as a sponsor, and starts at the centre of the Kingdom because the paper names no home campus.`,
+    `<b>Checked:</b> 19 of 20 authors listed at a Saudi institution were found in a recall test; a random sample of unflagged papers showed no missed stated links. Fields are assigned automatically from titles and can be wrong.`,
+  ].map(x => `<li>${x}</li>`).join("");
+  if (!$("cov").childElementCount) $("cov").innerHTML = D.coverage.map(([v, y, n, f]) => `<tr><td>${esc(D.venueNames[v] || v)}${v === "arxiv" ? " (candidates)" : ""}</td><td>${y}</td><td class="n">${fmt(n)}</td><td class="n">${fmt(f)}</td></tr>`).join("");
+}
+
+// ---------- boot
+async function boot() {
+  try {
+    const [a, w] = await Promise.all([fetch("data/atlas.json").then(r => r.json()), fetch("data/world.json").then(r => r.json())]);
+    D = a.D; P = a.P; W = w;
+    P.coBy = new Map(); for (const [a, b, n, y0, y1] of P.co || []) { (P.coBy.get(a) || P.coBy.set(a, []).get(a)).push([b, n, y0, y1]); (P.coBy.get(b) || P.coBy.set(b, []).get(b)).push([a, n, y0, y1]); }
+    P.skel = P.persons.map(skel);
+    P.wsk = P.persons.map(nm => nkey(nm).split(/\s+/).filter(Boolean).map(x => [x, skel(x)]));
+    P.best = P.persons.map(() => -1); for (const [pi, , li] of P.links) if (P.best[pi] < 0 || rank(li) < rank(P.best[pi])) P.best[pi] = li;
+  } catch (e) { $("loading").textContent = "The atlas data could not be loaded. Reload the page to try again."; return; }
+  $("loading").remove();
+  defaults(); buildFilters(); setupGlobe(); setupWhere(); setupWho(); compute(); syncFilters();
+  addEventListener("hashchange", show); show();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => kick());
+}
+boot();
+}
+</script>
+<script>
+// ---- opt-in submissions: sent to the owner's Google Form (responses go to a Google Sheet)
+(function () {
+  const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSf368WG-P10e7EYwl3wClHwZK3FYBxoEjt4ubkW5HGDBBc7bg/formResponse";
+  const E = { kind: 913104495, name: 1562733870, inst: 804868072, place: 1531714394, stage: 604302367, field: 319529749,
+    sponsor: 158269772, showSponsor: 319957815, links: 1205037044, details: 110456509, email: 108658259, consent: 2147084237 };
+  const $ = id => document.getElementById(id);
+  const form = $("addform"), send = $("f-send"), msg = $("f-msg");
+  if (!form || !send) return;
+  let kind = "Add me";
+  const val = id => $(id).value.trim();
+  function setKind(k) {
+    kind = k;
+    form.querySelectorAll("#f-kind button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
+    form.querySelectorAll(".k-add").forEach(el => { el.hidden = k !== "Add me"; });
+    $("f-name-l").textContent = k === "Add me" ? "Your name, as on your papers" : "Name of the entry on the atlas";
+    $("f-details-l").textContent = k === "Correct an entry" ? "What is wrong, and what should it say?"
+      : k === "Remove me" ? "Anything you would like us to know (optional)" : "Anything else we should know (optional)";
+    msg.textContent = ""; update();
+  }
+  function problem() {
+    if (!val("f-name")) return kind === "Add me" ? "Add your name." : "Add the name of the entry.";
+    if (kind === "Add me" && !val("f-inst")) return "Add your current institution.";
+    if (kind === "Add me" && !$("f-consent").checked) return "Tick the agreement box to send.";
+    if (kind === "Correct an entry" && !val("f-details")) return "Say what is wrong.";
+    const em = val("f-email");
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return "Check the email address, or leave it empty.";
+    return "";
+  }
+  function url() {
+    const add = kind === "Add me", q = new URLSearchParams();
+    const put = (k, v) => { if (v) q.append("entry." + E[k], v); };
+    put("kind", kind); put("name", val("f-name"));
+    if (add) {
+      put("inst", val("f-inst")); put("place", val("f-place")); put("stage", $("f-stage").value); put("field", $("f-field").value);
+      put("sponsor", val("f-sponsor")); put("showSponsor", val("f-sponsor") ? ($("f-showsponsor").checked ? "Yes" : "No") : "");
+      put("links", val("f-links")); put("consent", "Yes");
+    }
+    put("details", val("f-details")); put("email", val("f-email"));
+    q.append("submit", "Submit");
+    return FORM + "?" + q.toString();
+  }
+  function update() {
+    const p = problem();
+    send.setAttribute("aria-disabled", String(!!p));
+    send.href = p ? "#" : url();
+  }
+  form.querySelectorAll("#f-kind button").forEach(b => b.addEventListener("click", () => setKind(b.dataset.k)));
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("submit", e => e.preventDefault());
+  send.addEventListener("click", e => {
+    const p = problem();
+    if (p) { e.preventDefault(); msg.textContent = p; return; }
+    send.href = url();
+    setTimeout(() => {
+      form.reset(); setKind("Add me");
+      msg.textContent = "Thank you. Check the Google tab that opened says your response was recorded.";
+    }, 300);
+  });
+  setKind("Add me");
+})();
+</script>
+</body>
+</html>
