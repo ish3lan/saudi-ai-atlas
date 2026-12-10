@@ -918,8 +918,15 @@ function drawRows() {
   let hidden = 0; const m = C.match && qmatch($("q").value);
   if (m) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && m(pi)) hidden++;
   const why = !withPre() ? `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} but ${hidden === 1 ? "has" : "have"} only arXiv preprints so far.` : `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} outside the current filters.`;
-  $("dir-sub").innerHTML = (C.match ? `for “${esc($("q").value.trim())}”, spelling variants included. Everyone else is dimmed in the sky.` : `All ${fmt(list.length)} researchers in the current filters.`)
+  const qs = $("q").value.trim(), ex = C.match && qmatch($("q").value, true);
+  let hiddenExact = 0; if (ex) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && ex(pi)) hiddenExact++;
+  const noExact = C.match && !(C.exact && C.exact.size) && !hiddenExact;
+  const addLink = ` Not listed? <a href="#about" data-form>Add yourself, or correct an entry</a>.`;
+  $("dir-sub").innerHTML = (C.match ? (noExact ? `No exact match for “${esc(qs)}”${list.length ? ", so these are similar spellings, not the same name" : ""}.${addLink}` : `for “${esc(qs)}”, similar spellings included, exact matches first. Everyone else is dimmed in the sky.`)
+      : qs && /[؀-ۿ]/.test(qs) ? `Search works with English spellings; Arabic names are not searchable yet. Showing everyone in the current filters.${addLink}`
+      : `All ${fmt(list.length)} researchers in the current filters.`)
     + (hidden ? `<span class="dir-more">${why}${!withPre() ? ` <button class="btn" type="button" id="dir-pre">Include arXiv preprints</button>` : ""}</span>` : "");
+  $("dir-sub").onclick = e => { if (e.target.closest && e.target.closest("[data-form]")) { e.preventDefault(); location.hash = "about"; setTimeout(() => { const f = $("self-panel"); if (f) f.scrollIntoView({ block: "start" }); }, 200); } };
   const dp = $("dir-pre"); if (dp) dp.onclick = () => { D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); };
   $("rows").innerHTML = list.slice(0, shown).map(o => { const pf = (P.prof || [])[o.pi];
     return `<button class="row" type="button" data-pi="${o.pi}"><span class="face" style="--fc:${fcol(o.field)}">${pf && pf.img ? `<img src="${esc(pf.img)}" alt="" loading="lazy" width="76" height="76">` : esc(inits(o.name))}</span><span class="rn">${esc(o.name)}</span><span class="rm">${esc(ishort(o.inst))}${o.insts.size > 1 ? ` +${o.insts.size - 1}` : ""} · ${esc(fshort(o.field))}</span><span class="rc">${plural(o.n, "paper")}${o.nFirst ? ` (${o.nFirst} first)` : ""} · ${o.first === o.last ? o.first : o.first + "–" + String(o.last).slice(2)}</span></button>`; }).join("") || `<p class="hint">No researchers match${hidden ? " in this view" : ""}.</p>`;
@@ -934,8 +941,8 @@ function drawTrends() {
   const groups = GROUPS.filter(([g, vs]) => vs.some(v => S.venues.has(v)));
   const tot = years.map(y => d3.sum(groups, ([g]) => byYG.get(y + "|" + g) || 0));
   const x0 = tot[0], x1 = tot[tot.length - 1];
-  $("tline").innerHTML = years.length > 1 && x0 ? (x1 >= x0 ? `<b>${(x1 / x0).toFixed(1)}×</b> the papers of ${years[0]}, by ${years[years.length - 1]}` : `From <b>${fmt(x0)}</b> papers in ${years[0]} to <b>${fmt(x1)}</b> in ${years[years.length - 1]}`) : `<b>${fmt(F.papers.size)}</b> papers${years.length === 1 ? " in " + years[0] : ""}`;
-  $("tsub").textContent = `${plural(F.papers.size, "paper")} by these researchers in the current filters, ${fmt(F.stated)} of them stating a Saudi link. The latest year is still being indexed and may rise.`;
+  $("tline").innerHTML = years.length > 1 && x0 ? `From <b>${fmt(x0)}</b> papers in ${years[0]} to <b>${fmt(x1)}</b> in ${years[years.length - 1]}` : `<b>${fmt(F.papers.size)}</b> papers${years.length === 1 ? " in " + years[0] : ""}`;
+  $("tsub").textContent = `${plural(F.papers.size, "paper")} by these researchers in the current filters, ${fmt(F.stated)} of them stating a Saudi link. The latest year is still being indexed and may rise. Venues were read over different years (see “What was read” in About), so part of the rise is coverage, not growth.`;
   $("gkeys").innerHTML = groups.map(([g, , c]) => `<span><i style="background:${c}"></i>${g}</span>`).join("");
   svgChart($("c-years"), w => {
     const h = w < 520 ? 250 : 330, m = { l: 38, r: 4, t: 22, b: 26 };
@@ -990,7 +997,7 @@ function drawAbout() {
     `<b>Where they were:</b> each paper is placed at that author's own affiliation on that paper, read from the paper itself, or taken from OpenAlex where a profile marks it so (an earlier check found about 1 in 10 OpenAlex places wrong). ${fmt(P.links.filter(r => !r[3]).length)} paper places are not known and are left off the map.`,
     `<b>Types of link:</b> ${Object.values(LINK).map(([n, d]) => `${esc(n)}: ${esc(d)}`).join("; ")}.`,
     `<b>On the globe:</b> a solid arc runs from a researcher's named Saudi home institution to their host abroad. A dashed arc marks any other Saudi link abroad, such as a sponsor, and starts at the centre of the Kingdom because the paper names no home campus.`,
-    `<b>Checked:</b> 19 of 20 authors listed at a Saudi institution were found in a recall test; a random sample of unflagged papers showed no missed stated links. Fields are assigned automatically from titles and can be wrong.`,
+    `<b>Checked:</b> 19 of 20 authors listed at a Saudi institution were found in a recall test; a random sample of unflagged papers showed no missed stated links. Researchers abroad whose family name is not on our list are the likeliest to be missing: the family-name rule alone would have found about 45% of 246 Saudi researchers who were found by other routes. Fields are assigned automatically from titles and can be wrong.`,
   ].map(x => `<li>${x}</li>`).join("");
   if (!$("cov").childElementCount) $("cov").innerHTML = D.coverage.map(([v, y, n, f]) => `<tr><td>${esc(D.venueNames[v] || v)}${v === "arxiv" ? " (candidates)" : ""}</td><td>${y}</td><td class="n">${fmt(n)}</td><td class="n">${fmt(f)}</td></tr>`).join("");
 }
@@ -1084,6 +1091,7 @@ boot();
 #consent { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100% - 24px)); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line2); color: var(--ink); font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
 #consent[hidden] { display: none; }
 #consent p { margin: 0; flex: 1 1 260px; }
+@media (max-width: 859px) { #consent { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
 </style>
 <script>
 // Analytics: only on the GitHub Pages site, only after the visitor accepts. The Claude artifact never loads it.
