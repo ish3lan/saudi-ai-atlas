@@ -162,7 +162,16 @@ select:hover, input:hover { border-color: var(--mute); }
 /* ---- who */
 .vhead { max-width: 900px; }
 .skybar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; }
-.skybar .find { flex: 1 1 220px; display: flex; }
+.skybar .find { flex: 1 1 220px; display: flex; position: relative; }
+.qres { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: max(100%, min(560px, calc(100vw - 2 * var(--pad)))); max-height: min(60vh, 460px); overflow-y: auto; padding: 6px; border-radius: 16px; background: rgba(9,14,34,.98); border: 1px solid var(--line2); box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+.qres button.qr { display: grid; grid-template-columns: 40px 1fr; gap: 1px 12px; align-items: center; width: 100%; padding: 7px 8px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.qres button.qr:hover, .qres button.qr:focus-visible, .qres button.qr.on { background: var(--panel2); outline: none; }
+.qres .qf { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font: 600 12px/1 var(--mono); border: 1.5px solid var(--fc, var(--line2)); color: var(--mute); }
+.qres .qf img { width: 100%; height: 100%; object-fit: cover; }
+.qres .qn { font-size: 15px; color: var(--ink); } .qres .qm { grid-column: 2; font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qres .qfoot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 8px 4px; border-top: 1px solid var(--line); margin-top: 4px; font-size: 13px; color: var(--mute); }
+.qres .qfoot .btn { height: 32px; font-size: 13px; }
+.qres .qnone { padding: 10px 8px; font-size: 14px; color: var(--mute); }
 .skybar .find input { width: 100%; border-radius: 999px; padding: 0 16px; }
 .sky-wrap { position: relative; margin-top: 14px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #0f1740, #080c20 70%); }
 #sky { display: block; width: 100%; height: clamp(430px, 72vh, 760px); touch-action: pan-y; }
@@ -277,6 +286,8 @@ details.card summary { cursor: pointer; }
 .wy li { display: grid; grid-template-columns: 86px 1fr; gap: 10px; }
 .wy .num { color: var(--sand); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 859px) { .qres { max-height: 42vh; } }
+@media (max-width: 859px) { #consent { --navh: calc(64px + env(safe-area-inset-bottom)); } }
 </style>
 </head>
 <body>
@@ -329,7 +340,7 @@ details.card summary { cursor: pointer; }
   </div>
   <div class="skybar">
     <div class="seg" id="cmode" role="group" aria-label="Group by"><button type="button" data-m="field" aria-pressed="true">Field</button><button type="button" data-m="inst" aria-pressed="false">Institution</button><button type="button" data-m="city" aria-pressed="false">City</button><button type="button" data-m="year" aria-pressed="false">First paper</button></div>
-    <label class="find"><input id="q" type="search" placeholder="Find a researcher, institution or city" aria-label="Find a researcher, institution or city" autocomplete="off"></label>
+    <label class="find"><input id="q" type="search" placeholder="Find a researcher, institution or city" aria-label="Find a researcher, institution or city" autocomplete="off" aria-controls="qres" aria-expanded="false"><div class="qres" id="qres" role="listbox" hidden></div></label>
     <button class="btn" id="lucky" type="button">Surprise me</button>
   </div>
   <div class="sky-wrap">
@@ -895,7 +906,7 @@ function setupWho() {
   cv.addEventListener("pointerleave", () => { tip.hidden = true; if (C.hover != null) { C.hover = null; skyKick(); } });
   cv.addEventListener("click", e => { const nd = pick({ clientX: e.clientX, clientY: e.clientY, pointerType: matchMedia("(pointer: coarse)").matches ? "touch" : "mouse" }); if (nd) openProfile(nd.pi); });
   $("cmode").onclick = e => { const b = e.target.closest("button"); if (!b) return; C.mode = b.dataset.m; $("cmode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); layoutSky(true); };
-  $("q").oninput = setQuery;
+  $("q").oninput = setQuery; setupQres();
   $("sort").onchange = drawRows; $("more").onclick = () => { shown += 60; drawRows(); };
   $("lucky").onclick = () => { const pool = C.match ? F.list.filter(o => C.match.has(o.pi)) : F.list; if (pool.length) openProfile(pool[Math.floor(Math.random() * pool.length)].pi); };
   $("flegend").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; S.field = S.field === b.dataset.f ? "" : b.dataset.f; update(); };
@@ -915,8 +926,9 @@ function drawRows() {
   list.sort(sort === "name" ? (a, b) => a.name.localeCompare(b.name) : sort === "recent" ? (a, b) => b.last - a.last || b.n - a.n : (a, b) => b.n - a.n || a.name.localeCompare(b.name));
   if (C.match && C.exact) list.sort((a, b) => C.exact.has(b.pi) - C.exact.has(a.pi));  // exact matches first, then spelling variants
   $("dir-h").textContent = C.match ? `${plural(list.length, "match").replace("matchs", "matches")}` : "Directory";
-  let hidden = 0; const m = C.match && qmatch($("q").value);
-  if (m) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && m(pi)) hidden++;
+  let hidden = 0; const hiddenPi = []; const m = C.match && qmatch($("q").value);
+  if (m) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && m(pi)) { hidden++; hiddenPi.push(pi); }
+  if (hiddenPi.length) { const ex = qmatch($("q").value, true); hiddenPi.sort((a, b) => ex(b) - ex(a) || P.persons[a].localeCompare(P.persons[b])); }
   const why = !withPre() ? `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} but ${hidden === 1 ? "has" : "have"} only arXiv preprints so far.` : `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} outside the current filters.`;
   const qs = $("q").value.trim(), ex = C.match && qmatch($("q").value, true);
   let hiddenExact = 0; if (ex) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && ex(pi)) hiddenExact++;
@@ -925,12 +937,43 @@ function drawRows() {
   $("dir-sub").innerHTML = (C.match ? (noExact ? `No exact match for “${esc(qs)}”${list.length ? ", so these are similar spellings, not the same name" : ""}.${addLink}` : `for “${esc(qs)}”, similar spellings included, exact matches first. Everyone else is dimmed in the sky.`)
       : qs && /[؀-ۿ]/.test(qs) ? `Search works with English spellings; Arabic names are not searchable yet. Showing everyone in the current filters.${addLink}`
       : `All ${fmt(list.length)} researchers in the current filters.`)
-    + (hidden ? `<span class="dir-more">${why}${!withPre() ? ` <button class="btn" type="button" id="dir-pre">Include arXiv preprints</button>` : ""}</span>` : "");
   $("dir-sub").onclick = e => { if (e.target.closest && e.target.closest("[data-form]")) { e.preventDefault(); location.hash = "about"; setTimeout(() => { const f = $("self-panel"); if (f) f.scrollIntoView({ block: "start" }); }, 200); } };
+    + (hidden ? `<span class="dir-more">${why}${!withPre() ? ` <button class="btn" type="button" id="dir-pre">Include arXiv preprints</button>` : ""}</span>` : "");
   const dp = $("dir-pre"); if (dp) dp.onclick = () => { D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); };
   $("rows").innerHTML = list.slice(0, shown).map(o => { const pf = (P.prof || [])[o.pi];
     return `<button class="row" type="button" data-pi="${o.pi}"><span class="face" style="--fc:${fcol(o.field)}">${pf && pf.img ? `<img src="${esc(pf.img)}" alt="" loading="lazy" width="76" height="76">` : esc(inits(o.name))}</span><span class="rn">${esc(o.name)}</span><span class="rm">${esc(ishort(o.inst))}${o.insts.size > 1 ? ` +${o.insts.size - 1}` : ""} · ${esc(fshort(o.field))}</span><span class="rc">${plural(o.n, "paper")}${o.nFirst ? ` (${o.nFirst} first)` : ""} · ${o.first === o.last ? o.first : o.first + "–" + String(o.last).slice(2)}</span></button>`; }).join("") || `<p class="hint">No researchers match${hidden ? " in this view" : ""}.</p>`;
   $("more").hidden = list.length <= shown; $("more").textContent = `Show more (${fmt(list.length - shown)} left)`;
+  drawQres(list, hidden, hiddenPi);
+}
+// search results right under the box, so a search never sends you hunting down the page
+function drawQres(list, hidden, hiddenPi) {
+  const box = $("qres"), q = $("q");
+  if (!C.match) { box.hidden = true; q.setAttribute("aria-expanded", "false"); return; }
+  const top = list.slice(0, 8);
+  box.innerHTML = (top.length ? top.map((o, i) => { const pf = (P.prof || [])[o.pi];
+    return `<button class="qr${i === 0 ? " on" : ""}" type="button" role="option" data-pi="${o.pi}"><span class="qf" style="--fc:${fcol(o.field)}">${pf && pf.img ? `<img src="${esc(pf.img)}" alt="" loading="lazy">` : esc(inits(o.name))}</span><span class="qn">${esc(o.name)}</span><span class="qm">${esc(ishort(o.inst))} · ${plural(o.n, "paper")}</span></button>`; }).join("")
+    : (hidden ? "" : `<p class="qnone">No one matches “${esc(q.value.trim())}”.</p>`))
+    + (hidden && !withPre() && top.length < 8 ? `<p class="qnone" style="padding:8px 8px 2px;font-size:12.5px">With arXiv preprints only so far</p>` + hiddenPi.slice(0, 8 - top.length).map(pi => { const pf = (P.prof || [])[pi];
+      return `<button class="qr" type="button" role="option" data-pre-pi="${pi}"><span class="qf">${pf && pf.img ? `<img src="${esc(pf.img)}" alt="" loading="lazy">` : esc(inits(P.persons[pi]))}</span><span class="qn">${esc(P.persons[pi])}</span><span class="qm">arXiv preprints · tap to include them</span></button>`; }).join("") : "")
+    + `<div class="qfoot">${!(C.exact && C.exact.size) ? `<span style="flex-basis:100%">No exact match. <button class="btn" type="button" data-act="form" style="height:28px;margin-left:4px">Not listed? Add yourself</button></span>` : ""}<span>${list.length > top.length ? `${fmt(list.length)} matches` : ""}${hidden ? `${list.length > top.length ? " · " : ""}${fmt(hidden)} more with arXiv preprints only` : ""}</span><span style="display:flex;gap:8px">${hidden && !withPre() ? `<button class="btn" type="button" data-act="pre">Include them</button>` : ""}${list.length > top.length ? `<button class="btn" type="button" data-act="all">See all ↓</button>` : ""}</span></div>`;
+  box.hidden = document.activeElement !== q && !box.contains(document.activeElement); q.setAttribute("aria-expanded", String(!box.hidden));
+}
+function setupQres() {
+  const box = $("qres"), q = $("q");
+  const close = () => { box.hidden = true; q.setAttribute("aria-expanded", "false"); };
+  box.addEventListener("mousedown", e => e.preventDefault());  // keep focus in the box while clicking a result
+  box.onclick = e => { const b = e.target.closest("button"); if (!b) return; e.preventDefault();
+    if (b.dataset.pi != null) { close(); openProfile(+b.dataset.pi); }
+    else if (b.dataset.prePi != null) { const pi = +b.dataset.prePi; close(); D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); openProfile(pi); }
+    else if (b.dataset.act === "all") { close(); q.blur(); document.querySelector(".dir-head").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    else if (b.dataset.act === "form") { close(); location.hash = "about"; setTimeout(() => { const f = $("self-panel"); if (f) f.scrollIntoView({ block: "start" }); }, 200); }
+    else if (b.dataset.act === "pre") { D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); q.focus(); } };
+  q.addEventListener("focus", () => { if (C.match) { box.hidden = false; q.setAttribute("aria-expanded", "true"); } });
+  q.addEventListener("blur", () => setTimeout(() => { if (!box.contains(document.activeElement) && document.activeElement !== q) close(); }, 120));
+  q.addEventListener("keydown", e => { const items = [...box.querySelectorAll("button.qr")]; let i = items.findIndex(b => b.classList.contains("on"));
+    if (e.key === "Escape") { close(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!items.length) return; e.preventDefault(); if (box.hidden) { box.hidden = false; } items[i] && items[i].classList.remove("on"); i = (i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; items[i].classList.add("on"); items[i].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "Enter") { e.preventDefault(); const b = items[i] || items[0]; if (b) b.click(); } });
 }
 
 // ---------- trends
@@ -1088,10 +1131,9 @@ boot();
   <div><button class="btn primary" type="button" data-c="yes">Accept</button> <button class="btn" type="button" data-c="no">Decline</button></div>
 </div>
 <style>
-#consent { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100% - 24px)); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line2); color: var(--ink); font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+#consent { position: fixed; left: 50%; bottom: calc(16px + var(--navh, 0px)); transform: translateX(-50%); z-index: 60; width: min(560px, calc(100% - 24px)); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line2); color: var(--ink); font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
 #consent[hidden] { display: none; }
 #consent p { margin: 0; flex: 1 1 260px; }
-@media (max-width: 859px) { #consent { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
 </style>
 <script>
 // Analytics: only on the GitHub Pages site, only after the visitor accepts. The Claude artifact never loads it.
