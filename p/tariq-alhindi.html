@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,26 +22,62 @@
 <meta name="twitter:image:alt" content="Front page of the atlas: a globe with threads from Saudi Arabia to the cities abroad where the researchers publish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reem+Kufi:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,48,500;0,48,600;1,48,500&amp;display=swap">
 <link rel="stylesheet" href="../assets/person.css">
+
+<script>
+(() => {
+  const root = document.documentElement;
+  function set(lang) {
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    const button = document.getElementById("lang");
+    if (button) {
+      button.hidden = false;
+      button.lang = lang === "ar" ? "en" : "ar";
+      button.textContent = lang === "ar" ? "English" : "العربية";
+    }
+  }
+  try {
+    if (localStorage.getItem("atlas-language") === "en") set("en");
+  } catch {}
+  document.addEventListener("DOMContentLoaded", () => {
+    set(root.lang);
+    document.getElementById("lang").onclick = () => {
+      set(root.lang === "ar" ? "en" : "ar");
+      try { localStorage.setItem("atlas-language", root.lang); } catch {}
+    };
+  });
+})();
+</script>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html"><span class="ar" lang="ar" dir="rtl">أطلس</span><span class="en">Saudi AI Research Atlas</span></a>
-  <a class="toplink" href="index.html">All researchers</a>
+  <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="1.45"><circle cx="26" cy="26" r="21.5"/><ellipse cx="26" cy="26" rx="11" ry="21.5"/><path d="M26 1v50M1 26h50M8 14q18 8 36 0M8 38q18-8 36 0"/></g>
+  <path d="M26 8l3.6 14.4L44 26l-14.4 3.6L26 44l-3.6-14.4L8 26l14.4-3.6z" fill="currentColor"/><path d="M41 3l2.2 6.8L50 12l-6.8 2.2L41 21l-2.2-6.8L32 12l6.8-2.2z" fill="#bd522c" stroke="var(--paper)" stroke-width="1.4"/>
+</svg><span lang="ar">أطلس أبحاث الذكاء الاصطناعي</span><span lang="en">Saudi AI Research Atlas</span></a>
+  <div class="actions">
+    <a class="toplink" href="index.html"><span lang="ar">دليل الباحثين</span><span lang="en">All researchers</span></a>
+    <button id="lang" type="button" class="lang" hidden>English</button>
+  </div>
 </header>
-<main class="pp">
-  <p class="eyebrow">Researcher</p>
-  <h1>Tariq Alhindi</h1>
+<main class="pp record">
+  <div class="identity"><img src="../photos/p1621.jpg" width="96" height="96" alt=""><div>
+    <p class="eyebrow"><span lang="ar">ملف الباحث</span><span lang="en">Researcher</span></p>
+    <h1>Tariq Alhindi</h1>
+  </div></div>
   <dl class="facts">
-    <div><dt>Now</dt><dd>Research Scientist, Noetica AI</dd></div><div><dt>On their papers</dt><dd>Columbia University <span class="hint">New York</span></dd></div><div><dt>Years</dt><dd><span class="num">2019–2024</span></dd></div><div><dt>Links</dt><dd><span class="plinks"><a href="https://www.cs.columbia.edu/~tariq/" rel="noopener">Homepage</a><a href="https://cces.mit.edu/team/tariq-alhindi/" rel="noopener">University page</a><a href="https://scholar.google.com/citations?user=65tp-qUAAAAJ" rel="noopener">Google Scholar</a><a href="https://github.com/Tariq60/" rel="noopener">GitHub</a></span></dd></div>
+    <div><dt><span lang="ar">العمل الحالي</span><span lang="en">Current role</span></dt><dd><bdi>Research Scientist, Noetica AI</bdi></dd></div><div><dt><span lang="ar">الجهة الأكثر ورودًا</span><span lang="en">Main affiliation on papers</span></dt><dd><bdi>Columbia University</bdi> <small>New York</small></dd></div><div><dt><span lang="ar">سنوات النشر</span><span lang="en">Publication years</span></dt><dd><bdi dir="ltr">2019–2024</bdi></dd></div><div><dt><span lang="ar">الروابط</span><span lang="en">Links</span></dt><dd><span class="plinks"><a href="https://www.cs.columbia.edu/~tariq/" rel="noopener"><span lang="ar">الموقع الشخصي</span><span lang="en">Homepage</span></a><a href="https://cces.mit.edu/team/tariq-alhindi/" rel="noopener"><span lang="ar">صفحة الجامعة</span><span lang="en">University page</span></a><a href="https://scholar.google.com/citations?user=65tp-qUAAAAJ" rel="noopener">Google Scholar</a><a href="https://github.com/Tariq60/" rel="noopener">GitHub</a></span></dd></div>
   </dl>
-  <p class="acts"><a class="btn primary" href="../index.html#p/tariq-alhindi">Open the full profile in the atlas</a><a class="btn" href="index.html">All researchers</a></p>
-  <h2>5 peer-reviewed papers, plus 3 arXiv preprints</h2>
-  <p class="hint">Papers in the venues the atlas reads, from 2019. Each place is that author's institution on that paper.</p>
-  <ul class="ppl"><li><span class="vy">ACL Findings 2024</span><a href="https://doi.org/10.18653/v1/2024.findings-acl.732" rel="noopener">Large Language Models are Few-Shot Training Example Generators: A Case Study in Fallacy Recognition</a><span class="pa">Mohamed bin Zayed University of Artificial Intelligence</span></li><li><span class="vy">EMNLP 2022</span><a href="https://aclanthology.org/2022.emnlp-main.560/" rel="noopener">Multitask Instruction-based Prompting for Fallacy Recognition</a><span class="pa">Columbia University</span></li><li><span class="vy">arXiv 2021</span><a href="https://arxiv.org/abs/2103.04518" rel="noopener">&quot;Sharks are not the threat humans are&quot;: Argument Component Segmentation in School Student Essays</a><span class="pa">Columbia University</span></li><li><span class="vy">arXiv 2021</span><a href="https://arxiv.org/abs/2104.13559" rel="noopener">AraStance: A Multi-Country and Multi-Domain Dataset of Arabic Stance Detection for Fact Checking</a><span class="pa">Columbia University</span></li><li><span class="vy">ACL 2020</span><a href="https://doi.org/10.18653/v1/2020.acl-main.761" rel="noopener">DeSePtion: Dual Sequence Prediction and Adversarial Examples for Improved Fact-Checking</a><span class="pa">Columbia University</span></li><li><span class="vy">COLING 2020</span><a href="https://aclanthology.org/2020.coling-main.540/" rel="noopener">Fact vs. Opinion: the Role of Argumentation Features in News Classification</a><span class="pa">Columbia University</span></li><li><span class="vy">ArabicNLP/WANLP 2020</span><a href="https://www.aclweb.org/anthology/2020.wanlp-1.7/" rel="noopener">Machine Generation and Detection of Arabic Manipulated and Fake News</a><span class="pa">Columbia University</span></li><li><span class="vy">arXiv 2019</span><a href="https://arxiv.org/abs/1910.09702" rel="noopener">Fine-Tuned Neural Models for Propaganda Detection at the Sentence and Fragment levels</a><span class="pa">Columbia University</span></li></ul>
-  <h2>1 co-author in this atlas</h2><div class="cos"><a class="chip" href="ali-alshehri.html">Ali Alshehri <span class="num">1</span></a></div>
-  <p class="note hint">From the <a href="../index.html">Saudi AI Research Atlas</a>, built from what papers state. Something wrong or missing? Send a correction through the form on the atlas's <a href="../index.html#about">About</a> page.</p>
+  <p class="acts"><a class="btn primary" href="../index.html#p/tariq-alhindi"><span lang="ar">فتح الملف في الأطلس</span><span lang="en">Open the full profile in the atlas</span></a>
+    <a class="btn" href="index.html"><span lang="ar">دليل الباحثين</span><span lang="en">All researchers</span></a></p>
+  <h2><span lang="ar">الأوراق العلمية</span><span lang="en">Publications</span> · 8</h2>
+  <p><span lang="ar">أوراق محكّمة</span><span lang="en">Peer-reviewed</span> 5 · arXiv 3</p>
+  <p class="hint"><span lang="ar">تخصّ كل جهة الورقة التي وردت فيها.</span><span lang="en">Each affiliation belongs to the paper listed above it.</span></p>
+  <ul class="ppl"><li><span class="vy"><bdi>ACL Findings 2024</bdi></span><a href="https://doi.org/10.18653/v1/2024.findings-acl.732" rel="noopener" class="title" lang="en">Large Language Models are Few-Shot Training Example Generators: A Case Study in Fallacy Recognition</a><span class="pa"><bdi>Mohamed bin Zayed University of Artificial Intelligence</bdi></span></li><li><span class="vy"><bdi>EMNLP 2022</bdi></span><a href="https://aclanthology.org/2022.emnlp-main.560/" rel="noopener" class="title" lang="en">Multitask Instruction-based Prompting for Fallacy Recognition</a><span class="pa"><bdi>Columbia University</bdi></span></li><li><span class="vy"><bdi>arXiv 2021</bdi></span><a href="https://arxiv.org/abs/2103.04518" rel="noopener" class="title" lang="en">&quot;Sharks are not the threat humans are&quot;: Argument Component Segmentation in School Student Essays</a><span class="pa"><bdi>Columbia University</bdi></span></li><li><span class="vy"><bdi>arXiv 2021</bdi></span><a href="https://arxiv.org/abs/2104.13559" rel="noopener" class="title" lang="en">AraStance: A Multi-Country and Multi-Domain Dataset of Arabic Stance Detection for Fact Checking</a><span class="pa"><bdi>Columbia University</bdi></span></li><li><span class="vy"><bdi>ACL 2020</bdi></span><a href="https://doi.org/10.18653/v1/2020.acl-main.761" rel="noopener" class="title" lang="en">DeSePtion: Dual Sequence Prediction and Adversarial Examples for Improved Fact-Checking</a><span class="pa"><bdi>Columbia University</bdi></span></li><li><span class="vy"><bdi>COLING 2020</bdi></span><a href="https://aclanthology.org/2020.coling-main.540/" rel="noopener" class="title" lang="en">Fact vs. Opinion: the Role of Argumentation Features in News Classification</a><span class="pa"><bdi>Columbia University</bdi></span></li><li><span class="vy"><bdi>ArabicNLP/WANLP 2020</bdi></span><a href="https://www.aclweb.org/anthology/2020.wanlp-1.7/" rel="noopener" class="title" lang="en">Machine Generation and Detection of Arabic Manipulated and Fake News</a><span class="pa"><bdi>Columbia University</bdi></span></li><li><span class="vy"><bdi>arXiv 2019</bdi></span><a href="https://arxiv.org/abs/1910.09702" rel="noopener" class="title" lang="en">Fine-Tuned Neural Models for Propaganda Detection at the Sentence and Fragment levels</a><span class="pa"><bdi>Columbia University</bdi></span></li></ul>
+  <h2><span lang="ar">المؤلفون المشاركون</span><span lang="en">Co-authors in the atlas</span> · 1</h2><p class="hint"><span lang="ar">الأرقام تبيّن عدد الأعمال المشتركة، بما فيها أعمال من خارج الأطلس.</span><span lang="en">Counts include shared publications outside the atlas.</span></p><div class="cos"><a class="chip" href="ali-alshehri.html"><bdi>Ali Alshehri</bdi> <span class="num">1</span></a></div>
+  <p class="note hint"><a href="../index.html#about"><span lang="ar">عن الأطلس وطلب تصحيح البيانات</span><span lang="en">About the atlas and corrections</span></a></p>
 </main>
 </body>
 </html>

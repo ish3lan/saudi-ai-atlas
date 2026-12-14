@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,26 +22,62 @@
 <meta name="twitter:image:alt" content="Front page of the atlas: a globe with threads from Saudi Arabia to the cities abroad where the researchers publish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reem+Kufi:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,48,500;0,48,600;1,48,500&amp;display=swap">
 <link rel="stylesheet" href="../assets/person.css">
+
+<script>
+(() => {
+  const root = document.documentElement;
+  function set(lang) {
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    const button = document.getElementById("lang");
+    if (button) {
+      button.hidden = false;
+      button.lang = lang === "ar" ? "en" : "ar";
+      button.textContent = lang === "ar" ? "English" : "العربية";
+    }
+  }
+  try {
+    if (localStorage.getItem("atlas-language") === "en") set("en");
+  } catch {}
+  document.addEventListener("DOMContentLoaded", () => {
+    set(root.lang);
+    document.getElementById("lang").onclick = () => {
+      set(root.lang === "ar" ? "en" : "ar");
+      try { localStorage.setItem("atlas-language", root.lang); } catch {}
+    };
+  });
+})();
+</script>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html"><span class="ar" lang="ar" dir="rtl">أطلس</span><span class="en">Saudi AI Research Atlas</span></a>
-  <a class="toplink" href="index.html">All researchers</a>
+  <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="1.45"><circle cx="26" cy="26" r="21.5"/><ellipse cx="26" cy="26" rx="11" ry="21.5"/><path d="M26 1v50M1 26h50M8 14q18 8 36 0M8 38q18-8 36 0"/></g>
+  <path d="M26 8l3.6 14.4L44 26l-14.4 3.6L26 44l-3.6-14.4L8 26l14.4-3.6z" fill="currentColor"/><path d="M41 3l2.2 6.8L50 12l-6.8 2.2L41 21l-2.2-6.8L32 12l6.8-2.2z" fill="#bd522c" stroke="var(--paper)" stroke-width="1.4"/>
+</svg><span lang="ar">أطلس أبحاث الذكاء الاصطناعي</span><span lang="en">Saudi AI Research Atlas</span></a>
+  <div class="actions">
+    <a class="toplink" href="index.html"><span lang="ar">دليل الباحثين</span><span lang="en">All researchers</span></a>
+    <button id="lang" type="button" class="lang" hidden>English</button>
+  </div>
 </header>
-<main class="pp">
-  <p class="eyebrow">Researcher</p>
-  <h1>Abdulaziz Alajaji</h1>
+<main class="pp record">
+  <div class="identity"><div>
+    <p class="eyebrow"><span lang="ar">ملف الباحث</span><span lang="en">Researcher</span></p>
+    <h1>Abdulaziz Alajaji</h1>
+  </div></div>
   <dl class="facts">
-    <div><dt>Now</dt><dd>Assistant Professor (Dept. of Information Systems), King Saud University</dd></div><div><dt>On their papers</dt><dd>King Saud University <span class="hint">Riyadh</span></dd></div><div><dt>Years</dt><dd><span class="num">2023</span></dd></div><div><dt>Links</dt><dd><span class="plinks"><a href="https://www.wpi.edu/people/doctoral-student/asalajaji" rel="noopener">Homepage</a><a href="https://www.wpi.edu/people/doctoral-student/asalajaji" rel="noopener">University page</a><a href="https://scholar.google.com/citations?hl=en&amp;user=AkffLRcAAAAJ" rel="noopener">Google Scholar</a><a href="https://orcid.org/0000-0001-6725-4054" rel="noopener">ORCID</a><a href="https://twitter.com/WPI" rel="noopener">X</a></span></dd></div>
+    <div><dt><span lang="ar">العمل الحالي</span><span lang="en">Current role</span></dt><dd><bdi>Assistant Professor (Dept. of Information Systems), King Saud University</bdi></dd></div><div><dt><span lang="ar">الجهة الأكثر ورودًا</span><span lang="en">Main affiliation on papers</span></dt><dd><bdi>King Saud University</bdi> <small>Riyadh</small></dd></div><div><dt><span lang="ar">سنوات النشر</span><span lang="en">Publication years</span></dt><dd><bdi dir="ltr">2023</bdi></dd></div><div><dt><span lang="ar">الروابط</span><span lang="en">Links</span></dt><dd><span class="plinks"><a href="https://www.wpi.edu/people/doctoral-student/asalajaji" rel="noopener"><span lang="ar">الموقع الشخصي</span><span lang="en">Homepage</span></a><a href="https://www.wpi.edu/people/doctoral-student/asalajaji" rel="noopener"><span lang="ar">صفحة الجامعة</span><span lang="en">University page</span></a><a href="https://scholar.google.com/citations?hl=en&amp;user=AkffLRcAAAAJ" rel="noopener">Google Scholar</a><a href="https://orcid.org/0000-0001-6725-4054" rel="noopener">ORCID</a><a href="https://twitter.com/WPI" rel="noopener">X</a></span></dd></div>
   </dl>
-  <p class="acts"><a class="btn primary" href="../index.html#p/abdulaziz-alajaji">Open the full profile in the atlas</a><a class="btn" href="index.html">All researchers</a></p>
-  <h2>1 paper</h2>
-  <p class="hint">Papers in the venues the atlas reads, from 2019. Each place is that author's institution on that paper.</p>
-  <ul class="ppl"><li><span class="vy">NeurIPS 2023</span><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/8d7060b2ee6ff728692398783e3d59d1-Abstract-Conference.html" rel="noopener">Debiasing Pretrained Generative Models by Uniformly Sampling Semantic Attributes</a><span class="pa">King Saud University</span></li></ul>
+  <p class="acts"><a class="btn primary" href="../index.html#p/abdulaziz-alajaji"><span lang="ar">فتح الملف في الأطلس</span><span lang="en">Open the full profile in the atlas</span></a>
+    <a class="btn" href="index.html"><span lang="ar">دليل الباحثين</span><span lang="en">All researchers</span></a></p>
+  <h2><span lang="ar">الأوراق العلمية</span><span lang="en">Publications</span> · 1</h2>
+  <p><span lang="ar">أوراق محكّمة</span><span lang="en">Peer-reviewed</span> 1 · arXiv 0</p>
+  <p class="hint"><span lang="ar">تخصّ كل جهة الورقة التي وردت فيها.</span><span lang="en">Each affiliation belongs to the paper listed above it.</span></p>
+  <ul class="ppl"><li><span class="vy"><bdi>NeurIPS 2023</bdi></span><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/8d7060b2ee6ff728692398783e3d59d1-Abstract-Conference.html" rel="noopener" class="title" lang="en">Debiasing Pretrained Generative Models by Uniformly Sampling Semantic Attributes</a><span class="pa"><bdi>King Saud University</bdi></span></li></ul>
   
-  <p class="note hint">From the <a href="../index.html">Saudi AI Research Atlas</a>, built from what papers state. Something wrong or missing? Send a correction through the form on the atlas's <a href="../index.html#about">About</a> page.</p>
+  <p class="note hint"><a href="../index.html#about"><span lang="ar">عن الأطلس وطلب تصحيح البيانات</span><span lang="en">About the atlas and corrections</span></a></p>
 </main>
 </body>
 </html>

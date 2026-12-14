@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,26 +22,62 @@
 <meta name="twitter:image:alt" content="Front page of the atlas: a globe with threads from Saudi Arabia to the cities abroad where the researchers publish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reem+Kufi:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,48,500;0,48,600;1,48,500&amp;display=swap">
 <link rel="stylesheet" href="../assets/person.css">
+
+<script>
+(() => {
+  const root = document.documentElement;
+  function set(lang) {
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    const button = document.getElementById("lang");
+    if (button) {
+      button.hidden = false;
+      button.lang = lang === "ar" ? "en" : "ar";
+      button.textContent = lang === "ar" ? "English" : "العربية";
+    }
+  }
+  try {
+    if (localStorage.getItem("atlas-language") === "en") set("en");
+  } catch {}
+  document.addEventListener("DOMContentLoaded", () => {
+    set(root.lang);
+    document.getElementById("lang").onclick = () => {
+      set(root.lang === "ar" ? "en" : "ar");
+      try { localStorage.setItem("atlas-language", root.lang); } catch {}
+    };
+  });
+})();
+</script>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html"><span class="ar" lang="ar" dir="rtl">أطلس</span><span class="en">Saudi AI Research Atlas</span></a>
-  <a class="toplink" href="index.html">All researchers</a>
+  <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="1.45"><circle cx="26" cy="26" r="21.5"/><ellipse cx="26" cy="26" rx="11" ry="21.5"/><path d="M26 1v50M1 26h50M8 14q18 8 36 0M8 38q18-8 36 0"/></g>
+  <path d="M26 8l3.6 14.4L44 26l-14.4 3.6L26 44l-3.6-14.4L8 26l14.4-3.6z" fill="currentColor"/><path d="M41 3l2.2 6.8L50 12l-6.8 2.2L41 21l-2.2-6.8L32 12l6.8-2.2z" fill="#bd522c" stroke="var(--paper)" stroke-width="1.4"/>
+</svg><span lang="ar">أطلس أبحاث الذكاء الاصطناعي</span><span lang="en">Saudi AI Research Atlas</span></a>
+  <div class="actions">
+    <a class="toplink" href="index.html"><span lang="ar">دليل الباحثين</span><span lang="en">All researchers</span></a>
+    <button id="lang" type="button" class="lang" hidden>English</button>
+  </div>
 </header>
-<main class="pp">
-  <p class="eyebrow">Researcher</p>
-  <h1>Mamdouh Alenezi</h1>
+<main class="pp record">
+  <div class="identity"><img src="../photos/p5000.jpg" width="96" height="96" alt=""><div>
+    <p class="eyebrow"><span lang="ar">ملف الباحث</span><span lang="en">Researcher</span></p>
+    <h1>Mamdouh Alenezi</h1>
+  </div></div>
   <dl class="facts">
-    <div><dt>Now</dt><dd>General Manager, SDAIA Academy; Full Professor of Software Engineering (PSU 2014-2024), Saudi Data and Artificial Intelligence Authority (SDAIA)</dd></div><div><dt>Years</dt><dd><span class="num">2019–2026</span></dd></div><div><dt>Links</dt><dd><span class="plinks"><a href="https://malenezi.github.io/malenezi/" rel="noopener">Homepage</a><a href="https://facultyportal.psu.edu.sa/ViewProfile.aspx?instructorID=288" rel="noopener">University page</a><a href="https://scholar.google.com/citations?user=zH5wDBIAAAAJ" rel="noopener">Google Scholar</a><a href="https://orcid.org/0000-0001-6852-1206" rel="noopener">ORCID</a><a href="https://github.com/malenezi" rel="noopener">GitHub</a><a href="https://x.com/MamdouhAlenezi" rel="noopener">X</a></span></dd></div>
+    <div><dt><span lang="ar">العمل الحالي</span><span lang="en">Current role</span></dt><dd><bdi>General Manager, SDAIA Academy; Full Professor of Software Engineering (PSU 2014-2024), Saudi Data and Artificial Intelligence Authority (SDAIA)</bdi></dd></div><div><dt><span lang="ar">سنوات النشر</span><span lang="en">Publication years</span></dt><dd><bdi dir="ltr">2019–2026</bdi></dd></div><div><dt><span lang="ar">الروابط</span><span lang="en">Links</span></dt><dd><span class="plinks"><a href="https://malenezi.github.io/malenezi/" rel="noopener"><span lang="ar">الموقع الشخصي</span><span lang="en">Homepage</span></a><a href="https://facultyportal.psu.edu.sa/ViewProfile.aspx?instructorID=288" rel="noopener"><span lang="ar">صفحة الجامعة</span><span lang="en">University page</span></a><a href="https://scholar.google.com/citations?user=zH5wDBIAAAAJ" rel="noopener">Google Scholar</a><a href="https://orcid.org/0000-0001-6852-1206" rel="noopener">ORCID</a><a href="https://github.com/malenezi" rel="noopener">GitHub</a><a href="https://x.com/MamdouhAlenezi" rel="noopener">X</a></span></dd></div>
   </dl>
-  <p class="acts"><a class="btn primary" href="../index.html#p/mamdouh-alenezi">Open the full profile in the atlas</a><a class="btn" href="index.html">All researchers</a></p>
-  <h2>18 arXiv preprints</h2>
-  <p class="hint">Papers in the venues the atlas reads, from 2019. Each place is that author's institution on that paper.</p>
-  <ul class="ppl"><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2601.03574" rel="noopener">Auditable DevOps Automation via VSM and GQM.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2607.29610" rel="noopener">Educating the Agentic Engineer: Curricula, Collaboration, and Continuous Learning in the AI Era.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2606.28791" rel="noopener">From Determinism to Delegation: AI-Native Software Engineering and the Evolution of the Agentic Engineer.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2602.10479" rel="noopener">From Prompt-Response to Goal-Directed Systems: The Evolution of Agentic AI Software Architecture.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2609.32414" rel="noopener">How AI Changes DevOps Performance: A Mechanism-Based Simulation.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2606.03394" rel="noopener">Human-AI Collaboration and the Transformation of Software Engineering Work.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2608.17824" rel="noopener">Reshaping the SDLC for Data- and AI-Centric Systems.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2604.10599" rel="noopener">Rethinking Software Engineering for Agentic AI Systems.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2607.16680" rel="noopener">Specification-Driven Development as the Foundation of AI-Native Enterprise Software Engineering.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2026</span><a href="https://arxiv.org/abs/2606.12986" rel="noopener">The Rise of AI-Native Software Engineering: Implications for Practice, Education, and the Future Workforce.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2023</span><a href="https://arxiv.org/abs/2305.05574" rel="noopener">Investigating the Software Engineering Roadmap for Smart City Infrastructure Development: Goals and Challenges.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2022</span><a href="https://arxiv.org/abs/2206.00225" rel="noopener">Can Artificial Intelligence Transform DevOps?</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2022</span><a href="https://arxiv.org/abs/2204.09638" rel="noopener">Factors Hindering the Adoption of DevOps in the Saudi Software Industry.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2022</span><a href="https://arxiv.org/abs/2201.10090" rel="noopener">Investigating Software Testability and Test cases Effectiveness.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2022</span><a href="https://arxiv.org/abs/2201.01359" rel="noopener">Software and Security Engineering in Digital Transformation.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2022</span><a href="https://arxiv.org/abs/2202.01797" rel="noopener">Understanding Digital Government Transformation.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2020</span><a href="https://arxiv.org/abs/2002.07135" rel="noopener">On the Relationship between Software Complexity and Security.</a><span class="pa">Place not known</span></li><li><span class="vy">arXiv 2019</span><a href="https://arxiv.org/abs/1901.01500" rel="noopener">STORE: Security Threat Oriented Requirements Engineering Methodology.</a><span class="pa">Place not known</span></li></ul>
+  <p class="acts"><a class="btn primary" href="../index.html#p/mamdouh-alenezi"><span lang="ar">فتح الملف في الأطلس</span><span lang="en">Open the full profile in the atlas</span></a>
+    <a class="btn" href="index.html"><span lang="ar">دليل الباحثين</span><span lang="en">All researchers</span></a></p>
+  <h2><span lang="ar">الأوراق العلمية</span><span lang="en">Publications</span> · 18</h2>
+  <p><span lang="ar">أوراق محكّمة</span><span lang="en">Peer-reviewed</span> 0 · arXiv 18</p>
+  <p class="hint"><span lang="ar">تخصّ كل جهة الورقة التي وردت فيها.</span><span lang="en">Each affiliation belongs to the paper listed above it.</span></p>
+  <ul class="ppl"><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2601.03574" rel="noopener" class="title" lang="en">Auditable DevOps Automation via VSM and GQM.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2607.29610" rel="noopener" class="title" lang="en">Educating the Agentic Engineer: Curricula, Collaboration, and Continuous Learning in the AI Era.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2606.28791" rel="noopener" class="title" lang="en">From Determinism to Delegation: AI-Native Software Engineering and the Evolution of the Agentic Engineer.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2602.10479" rel="noopener" class="title" lang="en">From Prompt-Response to Goal-Directed Systems: The Evolution of Agentic AI Software Architecture.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2609.32414" rel="noopener" class="title" lang="en">How AI Changes DevOps Performance: A Mechanism-Based Simulation.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2606.03394" rel="noopener" class="title" lang="en">Human-AI Collaboration and the Transformation of Software Engineering Work.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2608.17824" rel="noopener" class="title" lang="en">Reshaping the SDLC for Data- and AI-Centric Systems.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2604.10599" rel="noopener" class="title" lang="en">Rethinking Software Engineering for Agentic AI Systems.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2607.16680" rel="noopener" class="title" lang="en">Specification-Driven Development as the Foundation of AI-Native Enterprise Software Engineering.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2026</bdi></span><a href="https://arxiv.org/abs/2606.12986" rel="noopener" class="title" lang="en">The Rise of AI-Native Software Engineering: Implications for Practice, Education, and the Future Workforce.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2023</bdi></span><a href="https://arxiv.org/abs/2305.05574" rel="noopener" class="title" lang="en">Investigating the Software Engineering Roadmap for Smart City Infrastructure Development: Goals and Challenges.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2022</bdi></span><a href="https://arxiv.org/abs/2206.00225" rel="noopener" class="title" lang="en">Can Artificial Intelligence Transform DevOps?</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2022</bdi></span><a href="https://arxiv.org/abs/2204.09638" rel="noopener" class="title" lang="en">Factors Hindering the Adoption of DevOps in the Saudi Software Industry.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2022</bdi></span><a href="https://arxiv.org/abs/2201.10090" rel="noopener" class="title" lang="en">Investigating Software Testability and Test cases Effectiveness.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2022</bdi></span><a href="https://arxiv.org/abs/2201.01359" rel="noopener" class="title" lang="en">Software and Security Engineering in Digital Transformation.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2022</bdi></span><a href="https://arxiv.org/abs/2202.01797" rel="noopener" class="title" lang="en">Understanding Digital Government Transformation.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2020</bdi></span><a href="https://arxiv.org/abs/2002.07135" rel="noopener" class="title" lang="en">On the Relationship between Software Complexity and Security.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li><li><span class="vy"><bdi>arXiv 2019</bdi></span><a href="https://arxiv.org/abs/1901.01500" rel="noopener" class="title" lang="en">STORE: Security Threat Oriented Requirements Engineering Methodology.</a><span class="pa"><span lang="ar">الجهة غير معروفة</span><span lang="en">Affiliation unknown</span></span></li></ul>
   
-  <p class="note hint">From the <a href="../index.html">Saudi AI Research Atlas</a>, built from what papers state. Something wrong or missing? Send a correction through the form on the atlas's <a href="../index.html#about">About</a> page.</p>
+  <p class="note hint"><a href="../index.html#about"><span lang="ar">عن الأطلس وطلب تصحيح البيانات</span><span lang="en">About the atlas and corrections</span></a></p>
 </main>
 </body>
 </html>
