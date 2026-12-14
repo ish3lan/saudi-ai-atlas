@@ -4,7 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saudi AI Research Atlas</title>
+<meta name="description" content="An atlas of Saudi AI researchers, found mostly through the links their papers state to Saudi Arabia: where they publish from, a searchable directory and trends by venue and field.">
+<link rel="canonical" href="https://ish3lan.github.io/saudi-ai-atlas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Saudi AI Research Atlas">
+<meta property="og:title" content="Saudi AI Research Atlas">
+<meta property="og:description" content="Where Saudi AI researchers publish from, found through the links their papers state: a globe, a searchable directory and trends by venue and field.">
+<meta property="og:url" content="https://ish3lan.github.io/saudi-ai-atlas/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Saudi AI Research Atlas">
+<meta name="twitter:description" content="Where Saudi AI researchers publish from, found through the links their papers state: a globe, a searchable directory and trends by venue and field.">
+<meta property="og:image" content="https://ish3lan.github.io/saudi-ai-atlas/assets/og-image.jpg?v=9d547bae69">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Front page of the atlas: a globe with threads from Saudi Arabia to the cities abroad where the researchers publish.">
+<meta name="twitter:image" content="https://ish3lan.github.io/saudi-ai-atlas/assets/og-image.jpg?v=9d547bae69">
+<meta name="twitter:image:alt" content="Front page of the atlas: a globe with threads from Saudi Arabia to the cities abroad where the researchers publish.">
 <meta name="claude:search" content="An interactive atlas of Saudi AI researchers, found mostly through links their papers state to Saudi Arabia: an affiliation, an email or a sponsor acknowledgement. Turn a globe with arcs from Saudi Arabia to hosts abroad, explore a sky of dots with one dot per researcher grouped by field, institution, city or year, read trend charts by venue and field, search the researcher directory, and send an entry or a correction through a form. Also called a research atlas, researcher map or bibliometric dashboard.">
+<!-- start the data downloads at once, alongside d3 and the fonts, instead of after d3 has loaded (boot() fetches these same URLs) -->
+<link rel="preload" href="data/atlas.json" as="fetch" crossorigin>
+<link rel="preload" href="data/world.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reem+Kufi:wght@600&display=swap">
@@ -46,7 +65,7 @@ header.top { position: sticky; top: 0; z-index: 30; height: 56px; display: flex;
 .fbtn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: transparent; border: 1px solid var(--line2); font-size: 14px; }
 .fbtn:hover { border-color: var(--sand); }
 .fbtn b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--sand); color: var(--sand-ink); font: 500 12px var(--mono); }
-nav.tabs { position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+nav.tabs { position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
   background: rgba(9,14,34,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 nav.tabs a { display: grid; justify-items: center; gap: 2px; padding: 9px 4px 8px; color: var(--dim); text-decoration: none; font-size: 12px; }
 nav.tabs a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -59,6 +78,12 @@ main { padding: 0 var(--pad) 110px; max-width: 1440px; margin: 0 auto; }
   nav.tabs a:hover { color: var(--ink); }
   nav.tabs a[aria-current] { background: rgba(240,201,135,.12); color: var(--sand); }
   main { padding-bottom: 64px; }
+}
+/* 5 tabs are too wide to center safely between the brand and Filters button in this range: icons only */
+@media (min-width: 860px) and (max-width: 1199px) {
+  nav.tabs { gap: 0; }
+  nav.tabs a { padding: 8px 10px; }
+  nav.tabs a .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 @media (max-width: 420px) { .brand .en { display: none; } .brand::after { content: "Saudi AI Atlas"; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); } }
 .view { display: none; padding-top: clamp(20px, 4vw, 44px); }
@@ -175,6 +200,14 @@ select:hover, input:hover { border-color: var(--mute); }
 .skybar .find input { width: 100%; border-radius: 999px; padding: 0 16px; }
 .sky-wrap { position: relative; margin-top: 14px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #0f1740, #080c20 70%); }
 #sky { display: block; width: 100%; height: clamp(430px, 72vh, 760px); touch-action: pan-y; }
+#whoview { display: none; }
+@media (max-width: 859px) {
+  #whoview { display: inline-flex; }
+  #v-who .sky-wrap, #v-who .legend { display: none; }
+  #v-who.show-sky .sky-wrap { display: block; }
+  #v-who.show-sky .legend { display: flex; }
+  #v-who.show-sky .dir-head, #v-who.show-sky .rows, #v-who.show-sky #more { display: none; }
+}
 #glabels { position: absolute; inset: 0; pointer-events: none; }
 .gl { position: absolute; transform: translate(-50%, -100%); padding: 2px 8px; border-radius: 999px; background: rgba(7,11,26,.72); font-size: 12px; white-space: nowrap; color: var(--ink); transition: left .9s cubic-bezier(.65,0,.35,1), top .9s cubic-bezier(.65,0,.35,1), opacity .4s; }
 .gl b { font: 400 11px var(--mono); color: var(--mute); margin-left: 4px; }
@@ -281,29 +314,132 @@ details.card summary { cursor: pointer; }
 .ava.ini { display: grid; place-items: center; font: 500 20px var(--serif, inherit); color: var(--sand); }
 .plinks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; font-size: 13.5px; }
 .plinks a { color: var(--sky); text-decoration: none; } .plinks a:hover { text-decoration: underline; }
+.pacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.pacts .btn { font-size: 13.5px; color: var(--ink); } .pacts .btn:hover { color: var(--sand); }
+.pacts .hint { flex-basis: 100%; }
+#self-panel { scroll-margin-top: 72px; }
 .cos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .cos .chip .num { color: var(--sand); margin-left: 4px; }
 .wy { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .wy li { display: grid; grid-template-columns: 86px 1fr; gap: 10px; }
 .wy .num { color: var(--sand); }
+/* ---- accessibility: text only screen readers hear, the skip button, focus rings that are not clipped */
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 80; left: 12px; top: 9px; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.seg button:focus-visible, .rank button:focus-visible { outline-offset: -2px; }
+.qres.kb button.qr.on { box-shadow: inset 0 0 0 2px var(--sand); }
+.chart svg .hit:focus { outline: none; }
+.chart svg .hit:focus-visible { fill: rgba(190,205,255,.06); stroke: var(--sand); stroke-width: 2; }
+/* ---- co-authors (collaboration view) */
+.cv-note { margin-top: 12px; max-width: 86ch; }
+.cv-note .btn { height: 30px; padding: 0 12px; font-size: 13px; margin-left: 4px; }
+.cv-own { margin-top: 12px; max-width: 86ch; }
+.cv-grid { display: grid; gap: 18px; margin-top: 18px; align-items: start; }
+.cv-grid .chart { margin: 0; min-width: 0; }
+@media (min-width: 1100px) { .cv-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.cvm-wrap { --cs: 30px; overflow: auto; max-height: min(74vh, 760px); margin-top: 14px; overscroll-behavior: contain; }
+.cvm { border-collapse: separate; border-spacing: 2px; font: 400 12px var(--mono); }
+.cvm th { font-weight: 400; color: var(--mute); }
+.cvm th.ch { vertical-align: bottom; padding: 0 0 6px; }
+.cvm th.ch span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 400 12px var(--body); }
+.cvm th.rh { position: sticky; left: 0; z-index: 1; background: #0b1129; text-align: right; padding: 0 4px 0 0; }
+.cvm th.rh button { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: 400 13px var(--body); text-align: right; }
+.cvm th.rh button:hover { color: var(--sand); }
+.cvm th.rh button[aria-pressed="true"] { color: var(--sand); background: rgba(240,201,135,.12); }
+.cvm th.rh .s { display: none; }
+.cvm td { padding: 0; width: var(--cs); height: var(--cs); }
+.cvm td.z { background: rgba(190,205,255,.045); border-radius: 4px; }
+.cvm td button { display: block; width: var(--cs); height: var(--cs); padding: 0; border: 0; border-radius: 4px; font: 500 11px var(--mono); }
+.cvm td button:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cvm td button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.org { display: inline-block; margin-left: 5px; padding: 0 4px; border: 1px solid var(--line2); border-radius: 4px; font: 500 9.5px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); vertical-align: 1px; }
+.cv-ph { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.cv-ph .btn { height: 32px; padding: 0 12px; font-size: 13px; }
+.cvp { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.cvp li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.cvpp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.cvn { display: grid; justify-items: start; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+.cvn .nm { font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.cvn:hover .nm { color: var(--sand); }
+.cvn .in { font-size: 12.5px; line-height: 1.35; color: var(--mute); overflow-wrap: anywhere; }
+.cvn .fs { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12px; color: var(--dim); }
+.cvn .fs i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+.cvpn { display: grid; justify-items: end; gap: 2px; font-size: 12px; color: var(--dim); text-align: right; }
+.cvpn b { font: 400 24px/1 var(--display); color: var(--sand); }
+.cvpn .num { font-size: 11px; }
+#cv-more { margin: 14px auto 0; display: block; }
+.cv-foot { margin-top: 18px; max-width: 86ch; }
+@media (min-width: 1100px) { .cv-pl .cvp { max-height: min(64vh, 660px); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; } }
+@media (max-width: 600px) {
+  .cvm-wrap { --cs: 20px; }
+  .cvm th.rh .l { display: none; } .cvm th.rh .s { display: inline; }
+  .cvm th.rh button { max-width: 92px; }
+  .cvm th.ch span { font-size: 11px; }
+  .org { margin-left: 2px; padding: 0 2px; font-size: 8.5px; }
+  .cvpp { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 859px) { .qres { max-height: 42vh; } }
 @media (max-width: 859px) { #consent { --navh: calc(64px + env(safe-area-inset-bottom)); } }
+.qres .qfoot .btn.qadd { height: 28px; margin-left: 4px; }
+.sm .smx { display: flex; justify-content: space-between; font-size: 11px; }
+/* ---- phones: every tap target at least 44 px, form fields at 16 px (iOS zooms into smaller ones on focus),
+   small print one step larger. Desktop (860 px and wider) is unchanged. */
+@media (max-width: 859px) {
+  .brand { padding-block: 10px; }
+  .fbtn, .btn, .qres .qfoot .btn, .qres .qfoot .btn.qadd { height: 44px; }
+  .seg button, .chip { height: 44px; min-width: 44px; }
+  .seg button, .chip, .names button { font-size: 14px; }
+  .fchip { height: 44px; font-size: 13px; } .fchip b { font-size: 12px; }
+  .names button, .rank button { min-height: 44px; }
+  .pcard .x, .sheet .x { width: 44px; height: 44px; }
+  .plinks { gap: 0 18px; margin-top: 6px; font-size: 15px; }
+  .plinks a, #pc-all { display: inline-flex; align-items: center; min-height: 44px; }
+  select, input[type="search"], input:not([type]), input[type="text"] { height: 44px; font-size: 16px; }
+  textarea { font-size: 16px; }
+  .chk { min-height: 44px; align-items: center; margin-top: 4px; }
+  .chk input { margin-top: 0; }
+  details.card summary { padding-block: 10px; margin-block: -10px; }
+  /* Where: the arXiv switch sits right under the headline whose count it changes, not below the globe */
+  .hero { grid-template-areas: "head" "pre" "globe" "card" "more" "tl"; }
+  .hero-more { display: contents; }
+  .hero-more .lede { grid-area: more; }
+  #pre { grid-area: pre; justify-self: start; margin: -4px 0 0; }
+  /* timeline: play button beside its note, the years full width below so each is a 44 px column */
+  .tl { grid-area: tl; margin-top: 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px 14px; align-items: center; }
+  .tlrow { display: contents; }
+  .playbtn { grid-row: 1; }
+  .tlnote { grid-row: 1; grid-column: 2; margin-top: 0; }
+  .tlbars { grid-row: 2; grid-column: 1 / -1; gap: 0; }
+  .yb { padding: 0 2px; font-size: 12px; }
+  /* readable text */
+  .lede, #method { font-size: 16px; }
+  .hint, .sub, .meta, .ff label, .papers-in legend, .qres .qfoot { font-size: 14px; }
+  .glegend, .row .rm, .qres .qm, .rank .nm small, .ppl .pa, .lk, .badge { font-size: 13px; }
+  .row .rc, .rank .rk, .pcard h3, .fgroup > span, .facts dt, .ppl .vy, .sm .v small, .sm .smx { font-size: 12px; }
+  .facts, .ppl li { font-size: 15px; }
+  /* profile facts: label above its value, so the text gets the full width */
+  .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
 </style>
 </head>
 <body>
+<button class="btn primary skip" id="skip" type="button">Skip to the content</button>
 <header class="top">
   <a class="brand" href="#where"><span class="ar" lang="ar" dir="rtl">أطلس</span><span class="en">Saudi AI Research Atlas</span></a>
   <button class="fbtn" id="fopen" type="button" aria-haspopup="dialog">Filters <b id="fbadge" hidden>0</b></button>
 </header>
 <nav class="tabs" aria-label="Views">
-  <a href="#where" data-v="where"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Where</a>
-  <a href="#who" data-v="who"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.4"/><circle cx="16.5" cy="6.5" r="1.6"/><circle cx="14" cy="15.5" r="3.2"/><circle cx="6" cy="17" r="1.3"/></svg>Who</a>
-  <a href="#trends" data-v="trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 8-10"/><path d="M15 5h5v5"/></svg>Trends</a>
-  <a href="#about" data-v="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</a>
+  <a href="#where" data-v="where"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span class="lbl">Where</span></a>
+  <a href="#who" data-v="who"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="2.4"/><circle cx="16.5" cy="6.5" r="1.6"/><circle cx="14" cy="15.5" r="3.2"/><circle cx="6" cy="17" r="1.3"/></svg><span class="lbl">Who</span></a>
+  <a href="#collab" data-v="collab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="8.5" r="2.6"/><circle cx="11" cy="18" r="2.6"/><path d="M8.6 7.3l6.8.9M7.3 9.3l2.6 6.3M16.6 10.7l-4 5.1"/></svg><span class="lbl">Co-authors</span></a>
+  <a href="#trends" data-v="trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 8-10"/><path d="M15 5h5v5"/></svg><span class="lbl">Trends</span></a>
+  <a href="#about" data-v="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="lbl">About</span></a>
 </nav>
 
-<main>
-<p id="loading">Loading the atlas…</p>
+<main id="main" tabindex="-1">
+<p id="loading" role="status">Loading the atlas…</p>
+<noscript><p class="lede" style="margin:0 auto;text-align:center">The atlas needs JavaScript. Every researcher also has a plain page: <a href="p/index.html">all researchers, A to Z</a>.</p></noscript>
 
 <section class="view" id="v-where" aria-label="Where">
   <div class="hero">
@@ -317,14 +453,14 @@ details.card summary { cursor: pointer; }
       <div class="tl">
         <div class="tlrow">
           <button class="playbtn" id="play" type="button" aria-label="Play the years"></button>
-          <div class="tlbars" id="tlbars"></div>
+          <div class="tlbars" id="tlbars" role="group" aria-label="Papers per year"></div>
         </div>
         <p class="hint tlnote" id="tlnote"></p>
       </div>
     </div>
     <div class="globe-wrap">
       <canvas id="globe" role="img" aria-label="Globe showing where Saudi-linked AI researchers publish from"></canvas>
-      <div class="seg" id="gmode"><button type="button" data-m="world" aria-pressed="true">World</button><button type="button" data-m="sa" aria-pressed="false">Saudi Arabia</button></div>
+      <div class="seg" id="gmode" role="group" aria-label="Globe view"><button type="button" data-m="world" aria-pressed="true">World</button><button type="button" data-m="sa" aria-pressed="false">Saudi Arabia</button></div>
     </div>
     <div id="placecard"></div>
   </div>
@@ -339,14 +475,16 @@ details.card summary { cursor: pointer; }
     <p class="lede">A bigger dot means more papers. Colour is the field each person publishes in most. Regroup the sky, tap a dot, or search for a name.</p>
   </div>
   <div class="skybar">
+    <div class="seg" id="whoview" role="group" aria-label="View"><button type="button" data-m="list" aria-pressed="true">List</button><button type="button" data-m="sky" aria-pressed="false">Sky</button></div>
     <div class="seg" id="cmode" role="group" aria-label="Group by"><button type="button" data-m="field" aria-pressed="true">Field</button><button type="button" data-m="inst" aria-pressed="false">Institution</button><button type="button" data-m="city" aria-pressed="false">City</button><button type="button" data-m="year" aria-pressed="false">First paper</button></div>
-    <label class="find"><input id="q" type="search" placeholder="Find a researcher, institution or city" aria-label="Find a researcher, institution or city" autocomplete="off" aria-controls="qres" aria-expanded="false"><div class="qres" id="qres" role="listbox" hidden></div></label>
+    <div class="find"><input id="q" type="search" role="combobox" aria-autocomplete="list" placeholder="Find a researcher, institution or city" aria-label="Find a researcher, institution or city" autocomplete="off" aria-controls="qres" aria-expanded="false"><div class="qres" id="qres" hidden></div></div>
+    <p class="sr-only" id="qlive" role="status"></p>
     <button class="btn" id="lucky" type="button">Surprise me</button>
   </div>
   <div class="sky-wrap">
     <canvas id="sky" role="img" aria-label="One dot per researcher, grouped and coloured by field"></canvas>
-    <div id="glabels"></div>
-    <div id="stip" class="tip" hidden></div>
+    <div id="glabels" aria-hidden="true"></div>
+    <div id="stip" class="tip" aria-hidden="true" hidden></div>
   </div>
   <div class="legend" id="flegend"></div>
   <div class="dir-head">
@@ -355,6 +493,35 @@ details.card summary { cursor: pointer; }
   </div>
   <div class="rows" id="rows"></div>
   <button class="btn" id="more" type="button"></button>
+</section>
+
+<section class="view" id="v-collab" aria-label="Co-authors">
+  <div class="vhead">
+    <p class="eyebrow">Co-authors <span lang="ar" dir="rtl">تعاون</span></p>
+    <h1 id="cv-h"></h1>
+    <p class="lede">Who in the atlas writes papers with whom, and which institutions those pairs connect. Only pairs where both people are in the atlas are counted. Tap a square to list its pairs, or a name to open a profile.</p>
+  </div>
+  <div class="skybar">
+    <div class="seg" id="cv-mode" role="group" aria-label="Which pairs" hidden></div>
+    <label class="find"><input id="cv-q" type="search" placeholder="Find a researcher or institution" aria-label="Find a researcher or institution among the pairs" autocomplete="off"></label>
+    <select id="cv-top" aria-label="Institutions in the grid"><option value="10">Top 10 institutions</option><option value="15">Top 15 institutions</option><option value="25">Top 25 institutions</option><option value="40">Top 40 institutions</option></select>
+  </div>
+  <p class="hint cv-own" id="cv-own" hidden></p>
+  <p class="hint cv-note" id="cv-note"></p>
+  <div class="cv-grid">
+    <figure class="chart cv-mx">
+      <h2>Institutions that work together</h2>
+      <p class="hint">Each square counts co-author pairs between two institutions; the diagonal counts pairs inside one institution. Institutions are ranked by their number of pairs. <span class="org">org</span> marks a body that is not a university. Tap an institution's name to list all its pairs.</p>
+      <div class="cvm-wrap" id="cv-mx"></div>
+    </figure>
+    <figure class="chart cv-pl">
+      <div class="cv-ph"><h2 id="cv-ph">Pairs</h2><button class="btn" type="button" id="cv-clear" hidden>Show all pairs</button></div>
+      <p class="hint" id="cv-ps"></p>
+      <ol class="cvp" id="cv-list"></ol>
+      <button class="btn" id="cv-more" type="button" hidden></button>
+    </figure>
+  </div>
+  <p class="hint cv-foot">Pairs come from DBLP author lists in any venue, plus everyone who shares a paper in this atlas, so a pair can have more shared papers than the atlas shows. A person's institution is their current position where their profile states it, otherwise the institution on their latest paper here; names are merged by simple rules and can be wrong. Fields are those of each person's papers in the current filters. Researchers with no co-author inside the atlas do not appear.</p>
 </section>
 
 <section class="view" id="v-trends" aria-label="Trends">
@@ -368,7 +535,7 @@ details.card summary { cursor: pointer; }
     <p class="hint">Each bar is one year, split by venue family. arXiv is the grey segment: many preprints never reach these venues.</p>
     <div class="keys" id="gkeys"></div>
     <div id="c-years"></div>
-    <div id="ytip" class="tip" hidden></div>
+    <div id="ytip" class="tip" aria-hidden="true" hidden></div>
   </figure>
   <figure class="chart">
     <h2>What they work on</h2>
@@ -390,7 +557,7 @@ details.card summary { cursor: pointer; }
   </div>
   <div class="about" style="margin-top:28px">
     <div class="card"><h3>Method and limits</h3><ul id="method"></ul></div>
-    <div class="card" id="privacy" hidden><h3>Visit statistics</h3><p class="hint">If you allow it, this site counts visits with Google Analytics, which sets cookies. Nothing is counted unless you accept. <button class="btn" type="button" id="consent-reset">Change my choice</button></p></div>
+    <div class="card" id="privacy" hidden><h3>Visit statistics</h3><p class="hint">If you allow it, this site counts visits with Google Analytics, which sets cookies. It also counts searches (only whether anything was found, never what you typed), which profiles are opened, and opens of the form below. Nothing is counted unless you accept. <button class="btn" type="button" id="consent-reset">Change my choice</button></p></div>
     <section class="card" id="self-panel">
     <h3>Add yourself, or correct an entry</h3>
     <p class="hint">Missing from the atlas, or is something about you wrong? Papers often state no Saudi link, and some entries here are still being checked. Tell us below. The atlas owner reads every message and updates the atlas by hand; nothing you send appears automatically.</p>
@@ -419,21 +586,22 @@ details.card summary { cursor: pointer; }
 
   
     <details class="card"><summary><b>What was read</b> <span class="hint">papers checked per venue and year</span></summary><div class="covt"><table><thead><tr><th>Venue</th><th>Year</th><th style="text-align:right">Papers</th><th style="text-align:right">With a Saudi mention</th></tr></thead><tbody id="cov"></tbody></table></div></details>
+    <p class="hint">Every researcher also has a plain page that is easy to share and to find by search: <a href="p/index.html">all researchers, A to Z</a>.</p>
   </div>
 </section>
 </main>
 
 <div id="scrim" hidden></div>
-<aside class="sheet" id="fsheet" role="dialog" aria-label="Filters" hidden>
-  <div class="sheet-top"><div><h2>Filters</h2><p class="hint" id="fcount"></p></div><button class="x" type="button" data-close aria-label="Close filters">×</button></div>
-  <div class="fgroup"><span>Venue family</span><div class="chips" id="vgroups"></div></div>
-  <div class="fgroup"><span>Venue</span><div class="chips" id="venues"></div></div>
+<aside class="sheet" id="fsheet" role="dialog" aria-modal="true" aria-label="Filters" hidden>
+  <div class="sheet-top"><div><h2>Filters</h2><p class="hint" id="fcount" aria-live="polite"></p></div><button class="x" type="button" data-close aria-label="Close filters">×</button></div>
+  <div class="fgroup"><span id="fg-vg">Venue family</span><div class="chips" id="vgroups" role="group" aria-labelledby="fg-vg"></div></div>
+  <div class="fgroup"><span id="fg-v">Venue</span><div class="chips" id="venues" role="group" aria-labelledby="fg-v"></div></div>
   <div class="fgroup"><span>Years</span><div class="yr"><select id="y0" aria-label="From year"></select><span class="hint">to</span><select id="y1" aria-label="To year"></select></div></div>
   <div class="fgroup"><span>Field</span><select id="field" aria-label="Field"><option value="">All fields</option></select></div>
-  <div class="fgroup"><span>Type of link on the paper</span><div class="chips" id="links"></div></div>
+  <div class="fgroup"><span id="fg-l">Type of link on the paper</span><div class="chips" id="links" role="group" aria-labelledby="fg-l"></div></div>
   <div class="formbar"><button class="btn primary" type="button" data-close>Show results</button><button class="btn" type="button" id="reset">Reset</button></div>
 </aside>
-<aside class="sheet" id="profile" role="dialog" aria-label="Researcher" hidden></aside>
+<aside class="sheet" id="profile" role="dialog" aria-modal="true" aria-label="Researcher" hidden></aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
@@ -446,6 +614,17 @@ const httpsOnly = u => (typeof u === "string" && u.startsWith("https://")) ? u :
 const region = (() => { try { const d = new Intl.DisplayNames(["en"], { type: "region" }); return c => { try { return d.of(c); } catch (e) { return c; } }; } catch (e) { return c => c; } })();
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? "" : "s"}`;
+// Usage events go to the analytics script at the end of the page, which exists only on github.io after the visitor
+// accepts; before that, or anywhere else, nothing is sent or kept. Returns whether the event was handed over.
+const track = (name, params) => typeof window.atlasTrack === "function" && window.atlasTrack(name, params);
+let formOpened = false;   // form_open: once per page load, when an "Add yourself" link is followed or the form is first used
+const formOpen = () => { if (!formOpened) formOpened = track("form_open"); };
+let searchT = 0, searchSent = "";
+function trackSearch() {  // one "search" event per query the visitor pauses on; never the text, only whether anything matched
+  clearTimeout(searchT); const q = $("q").value.trim().toLowerCase();
+  if (!q) { searchSent = ""; return; }
+  searchT = setTimeout(() => { if (q !== searchSent && track("search", { has_results: C.nres > 0 ? "yes" : "no" })) searchSent = q; }, 1500);
+}
 // venue families and fields: fixed colour per entity (validated categorical order on the night surface)
 const GROUPS = [["ML", ["icml", "neurips", "iclr", "aistats", "uai", "colt", "acml"], "#00a888"], ["NLP", ["acl", "emnlp", "naacl", "eacl", "aacl", "findings", "coling", "lrec", "arabicnlp"], "#338ced"], ["Vision", ["cvpr", "iccv"], "#e76624"], ["General AI", ["aaai", "ijcai"], "#e24d8b"], ["Journals", ["jmlr", "tmlr", "tpami", "ijcv", "tacl", "cl", "aij", "jair"], "#d28e05"], ["arXiv", ["arxiv"], "#7d86a8"]];
 const GROUP_OF = {}; GROUPS.forEach(([g, vs]) => vs.forEach(v => GROUP_OF[v] = g));
@@ -523,7 +702,7 @@ function compute() {
 // ---------- filters
 function chip(label, on, onClick, cls) {
   const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (cls ? " " + cls : ""); b.textContent = label;
-  b.setAttribute("aria-pressed", on); b.onclick = onClick; return b;
+  b.setAttribute("aria-pressed", cls === "part" ? "mixed" : on); b.onclick = onClick; return b;
 }
 function buildFilters() {
   $("pre").onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; const on = b.dataset.p === "1"; D.venues.filter(isPre).forEach(v => on ? S.venues.add(v) : S.venues.delete(v)); update(); };
@@ -550,7 +729,7 @@ function syncFilters() {
   $("y0").value = S.y0; $("y1").value = S.y1; $("field").value = S.field;
   const dv = defaultVenues(), changes = (S.venues.size !== dv.size || [...dv].some(v => !S.venues.has(v))) + (S.y0 !== 2019 || S.y1 !== D.maxYear) + !!S.field + (S.links.size !== P.linkNames.length);
   document.querySelectorAll("#pre button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.p === "1") === withPre())));
-  $("fbadge").hidden = !changes; $("fbadge").textContent = changes;
+  $("fbadge").hidden = !changes; $("fbadge").textContent = changes; $("fopen").setAttribute("aria-label", changes ? `Filters, ${changes} changed` : "Filters");
   $("fcount").textContent = `${plural(F.people.size, "researcher")} · ${plural(F.papers.size, "paper")}`;
 }
 
@@ -560,13 +739,79 @@ function openSheet(id) {
   if (openId && openId !== id) $(openId).hidden = true;
   if (!openId) lastFocus = document.activeElement;
   openId = id; $(id).hidden = false; $("scrim").hidden = false; $(id).scrollTop = 0;
+  behind(true);
   const x = $(id).querySelector(".x"); if (x) x.focus({ preventScroll: true });
 }
-function closeSheet() { if (!openId) return; $(openId).hidden = true; $("scrim").hidden = true; openId = null; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
-document.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target.id === "scrim") closeSheet(); const b = e.target.closest("[data-pi]"); if (b) openProfile(+b.dataset.pi); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+function closeSheet() { if (!openId) return; $(openId).hidden = true; $("scrim").hidden = true; openId = null; behind(false); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
+// a profile is closed through the address too, so Back and Forward agree with what is on screen
+const dismiss = () => { if (openId === "profile" && profileSlug() !== null) closeProfile(); else closeSheet(); };
+// while a sheet is open, the page behind it is inert and Tab cycles inside the sheet; Escape closes it
+const behind = on => document.querySelectorAll("#skip, header.top, nav.tabs, main").forEach(el => { el.inert = on; });
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+$("skip").onclick = () => $("main").focus();  // moves focus past the header/nav without touching location.hash (which drives the view router)
+document.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target.id === "scrim") dismiss(); const b = e.target.closest("[data-pi]"); if (b) openProfile(+b.dataset.pi); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") dismiss();
+  if (e.key !== "Tab" || !openId) return;
+  const box = $(openId), f = [...box.querySelectorAll(FOCUSABLE)].filter(el => el.getClientRects().length), a = document.activeElement;
+  if (f.length && (!box.contains(a) || (e.shiftKey ? a === f[0] : a === f[f.length - 1]))) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
+});
 
+// ---------- a link to each person: #p/<slug>. Slugs come from the build (render_site.py): the name in lower-case
+// letters and digits joined by hyphens; two names that would give the same slug both get a short hash of the name.
+// History state on a profile entry: pd = how many steps back the page was before the first profile was opened
+// (0 = opened straight from a link), base = the view under the profile.
+const slugify = s => String(s).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function profileSlug() { const h = location.hash; if (!/^#p\//i.test(h)) return null; let s = h.slice(3); try { s = decodeURIComponent(s); } catch (e) {} return slugify(s); }
 function openProfile(pi) {
+  const slug = P.slug[pi]; if (slug == null) return;
+  if (profileSlug() === slug) { routeProfile(slug); return; }
+  const st = history.state || {}, inP = profileSlug() !== null, base = current();
+  location.hash = "p/" + slug;
+  history.replaceState({ pd: inP ? (st.pd > 0 ? st.pd + 1 : 0) : 1, base }, "");
+}
+function closeProfile() {
+  const st = history.state || {}; closeSheet();
+  if (st.pd > 0) history.go(-st.pd); else location.replace("#" + baseView);
+}
+function routeProfile(slug) {
+  const pi = P.slugIdx.get(slug);
+  if (pi === undefined) {   // no one has this link (a name that changed, or a typo): search for its words instead
+    const words = slug.replace(/-[0-9a-f]{6}$/, "").replace(/-/g, " "), m = qmatch(words);
+    $("q").value = words;
+    if (m && !withPre() && !F.list.some(o => m(o.pi, o.nkey)) && P.persons.some((_, i) => m(i))) { D.venues.filter(isPre).forEach(v => S.venues.add(v)); compute(); syncFilters(); }
+    C.match = matchSet(); shown = 60;
+    location.replace("#who"); return;
+  }
+  const st = history.state || {};
+  const changed = showView(VIEWS.includes(st.base) ? st.base : shownView || "who");
+  if (!st.base) history.replaceState({ pd: st.pd || 0, base: baseView }, "");
+  if (!F.people.has(pi)) {  // outside the filters (most often arXiv preprints only): widen them so the profile can open
+    D.venues.filter(isPre).forEach(v => S.venues.add(v)); compute();
+    if (!F.people.has(pi)) { stopPlay(); defaults(); D.venues.filter(isPre).forEach(v => S.venues.add(v)); }
+    update();
+  } else if (changed) draw();
+  renderProfile(pi);
+}
+// "This is me / correct this": the corrections form in About, set to "Correct an entry" with the name filled in.
+// The form has no field for an id; names are unique in the atlas (pipeline check), so the name identifies the entry.
+function openForm(name) {
+  closeSheet();
+  location.hash = "about"; show();   // a new history entry, so Back returns to the profile
+  const f = $("self-panel"); if (!f) return;
+  const k = f.querySelector('#f-kind [data-k="Correct an entry"]'); if (k) k.click();
+  const n = $("f-name"); if (n) { n.value = name; n.dispatchEvent(new Event("input", { bubbles: true })); }
+  f.scrollIntoView({ block: "start" });
+  const d = $("f-details"); if (d && matchMedia("(pointer: fine)").matches) d.focus({ preventScroll: true });
+}
+const CAN_SHARE = window.self === window.top;   // inside an embedding frame the address is not the page's own
+function copyLink(slug, note) {
+  const url = location.href.split("#")[0] + "#p/" + slug, say = t => { note.textContent = t; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => say("Link copied."), () => say("Copying was blocked. The address bar shows the link."));
+  else say("Copying is not available here. The address bar shows the link.");
+}
+
+function renderProfile(pi) {
   const o = F.people.get(pi); if (!o) return;
   const ps = [...o.papers].sort((a, b) => P.papers[b[0]][2] - P.papers[a[0]][2] || P.papers[a[0]][3].localeCompare(P.papers[b[0]][3]));
   const place = i => { const g = P.instGeo[i]; return esc(i) + (g && g[0] ? ` <span class="hint">${esc(g[0])}${g[1] && g[1] !== "SA" ? ", " + esc(region(g[1])) : ""}</span>` : ""); };
@@ -574,7 +819,7 @@ function openProfile(pi) {
   const spans = []; for (const y of [...byY.keys()].sort((a, b) => a - b)) { const set = [...byY.get(y)].sort().join("\u0001"), last = spans[spans.length - 1]; if (last && last.set === set && last.y1 === y - 1) last.y1 = y; else spans.push({ y0: y, y1: y, set }); }
   const where = spans.map(sp => `<li><span class="num">${sp.y0 === sp.y1 ? sp.y0 : sp.y0 + "–" + sp.y1}</span><span>${sp.set ? sp.set.split("\u0001").map(place).join("<br>") : `<span class="hint">Not known</span>`}</span></li>`).join("");
   const co = (P.coBy.get(pi) || []).filter(([q]) => F.people.has(q)).sort((a, b) => b[1] - a[1] || P.persons[a[0]].localeCompare(P.persons[b[0]]));
-  const coHtml = co.length ? `<h3 style="margin-top:22px">${plural(co.length, "co-author")} in this atlas</h3><div class="cos">${co.slice(0, 24).map(([q, n, y0, y1]) => `<button type="button" class="chip" data-pi="${q}" title="${plural(n, "shared paper")}, ${y0 === y1 ? y0 : y0 + "–" + y1}">${esc(P.persons[q])} <span class="num">${n}</span></button>`).join("")}${co.length > 24 ? `<span class="hint">and ${co.length - 24} more</span>` : ""}</div>` : "";
+  const coHtml = co.length ? `<h3 style="margin-top:22px">${plural(co.length, "co-author")} in this atlas</h3><div class="cos">${co.slice(0, 24).map(([q, n, y0, y1]) => `<button type="button" class="chip" data-pi="${q}" title="${plural(n, "shared paper")}, ${y0 === y1 ? y0 : y0 + "–" + y1}">${esc(P.persons[q])} <span class="num">${n}</span><span class="sr-only"> shared ${n === 1 ? "paper" : "papers"}</span></button>`).join("")}${co.length > 24 ? `<span class="hint">and ${co.length - 24} more</span>` : ""}</div><p class="hint" style="margin-top:10px"><a href="#collab" data-cvq="${pi}">See their pairs and institutions in Co-authors</a></p>` : "";
   const dnote = ["Their other papers in these venues were found through DBLP.", "Only papers that state a Saudi link are listed: DBLP has more than one profile under this name.", "Only papers that state a Saudi link are listed: this name was not found in DBLP."][P.dblp[pi]];
   const fields = [...o.fc].sort((a, b) => b[1] - a[1]).map(([f, n]) => `<span style="white-space:nowrap"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${fcol(f)}"></i>${esc(f)} <span class="hint num">${n}</span></span>`);
   const filtered = !$("fbadge").hidden;
@@ -587,6 +832,7 @@ function openProfile(pi) {
   $("profile").innerHTML = `<div class="sheet-top"><div class="phead">${avatar}<div><p class="eyebrow">Researcher</p><h2>${esc(o.name)}</h2></div></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
     ${P.linkNames[o.best] === "other_paper" ? `<p style="margin-top:10px"><span class="hint">None of their papers here states a Saudi link.</span></p>` : `<p style="margin-top:10px"><span class="badge" title="${esc(LINK[P.linkNames[o.best]][1])}">${esc(LINK[P.linkNames[o.best]][0])}</span> <span class="hint">${esc(LINK[P.linkNames[o.best]][1])}</span></p>`}
     ${pfLinks}
+    <div class="pacts"><button class="btn" type="button" id="p-me" title="Opens the form in About with this name filled in">This is me / correct this</button>${CAN_SHARE ? `<a class="btn" id="p-copy" href="#p/${esc(P.slug[pi])}">Copy link</a>` : ""}<span class="hint" id="p-note" role="status"></span></div>
     <dl class="facts">
       ${pfFacts}
       <div><dt>Where, by year</dt><dd><ul class="wy">${where}</ul></dd></div>
@@ -597,21 +843,38 @@ function openProfile(pi) {
     ${coHtml}
     <h3 style="margin-top:22px">${o.pre && o.pre.size ? `${plural(ps.length - o.pre.size, "peer-reviewed paper")}, plus ${plural(o.pre.size, "arXiv preprint")}` : plural(ps.length, "paper")}${o.nFirst ? `, ${o.nFirst} as first author` : ""}${filtered ? ` <span class="hint" style="font-weight:400">matching the filters</span>` : ""}</h3><p class="hint">${dnote} Author order comes from OpenAlex and is not known for every paper.</p>
     <ul class="ppl">${ps.map(([k, li]) => { const p = P.papers[k], u = httpsOnly(p[4]); const a = o.aff.get(k), src = a ? P.affSources[a[1]] : ""; return `<li class="${P.linkNames[li] === "other_paper" ? "op" : "st"}"><span class="vy">${esc(D.venueNames[p[1]] || p[1])} ${p[2]} · ${esc(fshort(p[5]))}${li !== o.best ? " · " + esc(LINK[P.linkNames[li]][0]) : ""}${o.pos.get(k) === 1 ? ` · <b class="fa">First author</b>` : o.pos.get(k) === -1 ? " · Last author" : ""}</span>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(p[3])}</a>` : esc(p[3])}<span class="pa">${a ? esc(ishort(a[0])) + (src === "OpenAlex" ? ` <span title="This place comes from OpenAlex, not from the paper itself">· from OpenAlex</span>` : "") : "Place not known"}</span></li>`; }).join("")}</ul>`;
+  $("p-me").onclick = () => openForm(o.name);
+  const cp = $("p-copy"); if (cp) cp.onclick = e => { e.preventDefault(); copyLink(P.slug[pi], $("p-note")); };
+  const already = openId === "profile" && C.sel === pi;   // a search-result click reaches here twice; count it once
+  $("profile").setAttribute("aria-label", o.name);
   openSheet("profile");
+  if (!already && P.ids && P.ids[pi]) track("profile_open", { person_id: P.ids[pi] });
   C.sel = pi; C.selAt = performance.now(); skyKick();
 }
 
 // ---------- views
-const VIEWS = ["where", "who", "trends", "about"], ALIAS = { overview: "where", researchers: "who" };
-function current() { let h = location.hash.slice(1); h = ALIAS[h] || h; return VIEWS.includes(h) ? h : "where"; }
-function show() {
-  const v = current(); closeSheet();
+const VIEWS = ["where", "who", "collab", "trends", "about"], ALIAS = { overview: "where", researchers: "who", coauthors: "collab", collaboration: "collab", network: "collab" };
+let baseView = "where", shownView = null;   // the view on screen; under an open profile (#p/...) it stays as it was
+function current() { if (profileSlug() !== null) return baseView; let h = location.hash.slice(1); h = ALIAS[h] || h; return VIEWS.includes(h) ? h : "where"; }
+function showView(v) {
+  baseView = v; if (v === shownView) return false; shownView = v;
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  scrollTo(0, 0); draw();
+  scrollTo(0, 0); return true;
 }
-function update() { compute(); syncFilters(); shown = 60; draw(); }
-function draw() { const v = current(); if (v === "where") drawWhere(); else if (v === "who") drawWho(); else if (v === "trends") drawTrends(); else drawAbout(); }
+function show() {
+  const slug = profileSlug(); if (slug !== null) { routeProfile(slug); return; }
+  closeSheet(); showView(current()); draw();
+}
+// Person share pages (core/share_pages.py) link back here as #p/<slug>, same slugs as P.slug/P.slugIdx above,
+// so a link from a p/<slug>.html page is routed by routeProfile() exactly like any other #p/<slug> link.
+function update() {
+  // chips, year bars and field buttons are redrawn on every change: keep keyboard focus on the same control
+  const a = document.activeElement, box = a && a.tagName === "BUTTON" && a.parentElement && a.parentElement.closest("[id]"), fk = b => b.dataset.f || b.dataset.y || b.textContent, k = box ? fk(a) : null;
+  compute(); syncFilters(); shown = 60; draw();
+  if (k != null && !box.contains(document.activeElement) && document.contains(box)) { const b = [...box.querySelectorAll("button")].find(x => fk(x) === k) || box.querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+}
+function draw() { const v = current(); if (v === "where") drawWhere(); else if (v === "who") drawWho(); else if (v === "collab") drawCollab(); else if (v === "trends") drawTrends(); else drawAbout(); }
 
 // ---------- where: globe
 const G = { rot: [-38, -18], zoom: 1, mode: "world", sel: null, hover: null, drag: null, goal: null, idleAt: 0, cities: [], arcs: [], pts: [], raf: 0, stars: [] };
@@ -650,7 +913,8 @@ function setupGlobe() {
   for (let i = 0; i < 150; i++) G.stars.push([rnd(), rnd(), rnd() < .12 ? 1.8 : 1, .15 + rnd() * .55]);
   const cv = $("globe");
   const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  const pick = (x, y) => { let best = null, bd = 1e9; for (const p of G.pts) { const d = Math.hypot(p.x - x, p.y - y) - p.r; if (d < 9 && d < bd) { bd = d; best = p.c.key; } } return best; };
+  // a finger needs more room than a mouse: 20 px around a city dot makes every city at least a 44 px target
+  const pick = (x, y, slop = 9) => { let best = null, bd = 1e9; for (const p of G.pts) { const d = Math.hypot(p.x - x, p.y - y) - p.r; if (d < slop && d < bd) { bd = d; best = p.c.key; } } return best; };
   cv.addEventListener("pointerdown", e => { G.drag = { x: e.clientX, y: e.clientY, rot: [...G.rot], moved: false, touch: e.pointerType === "touch" }; G.goal = null; cv.setPointerCapture(e.pointerId); cv.classList.add("grabbing"); });
   cv.addEventListener("pointermove", e => {
     if (G.drag) {
@@ -660,7 +924,7 @@ function setupGlobe() {
     } else if (e.pointerType === "mouse") { const [x, y] = at(e); const h = pick(x, y); if (h !== G.hover) { G.hover = h; cv.style.cursor = h ? "pointer" : ""; } }
     kick();
   });
-  const end = e => { const d = G.drag; G.drag = null; G.idleAt = performance.now(); cv.classList.remove("grabbing"); if (d && !d.moved && e.type === "pointerup") { const [x, y] = at(e); selectCity(pick(x, y)); } kick(); };
+  const end = e => { const d = G.drag; G.drag = null; G.idleAt = performance.now(); cv.classList.remove("grabbing"); if (d && !d.moved && e.type === "pointerup") { const [x, y] = at(e); selectCity(pick(x, y, e.pointerType === "mouse" ? 9 : 20)); } kick(); };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
   cv.addEventListener("pointerleave", () => { if (G.hover) { G.hover = null; kick(); } });
   $("gmode").onclick = e => { const b = e.target.closest("button"); if (!b) return; setMode(b.dataset.m); };
@@ -757,9 +1021,10 @@ function drawWhere() {
   $("tlnote").textContent = S.y0 === 2019 && S.y1 === D.maxYear ? "Papers per year. Press play to watch the map fill in, or tap a year." : `Showing ${S.y0 === S.y1 ? S.y0 : S.y0 + "–" + S.y1}. Tap the year again to see every year.`;
   $("play").innerHTML = playT ? `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="12" rx="1"/><rect x="9" y="2" width="4" height="12" rx="1"/></svg>` : `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z"/></svg>`;
   $("play").setAttribute("aria-label", playT ? "Pause" : "Play the years");
+  $("globe").setAttribute("aria-label", `Globe of the ${plural(G.cities.length, "city").replace("citys", "cities")} these researchers wrote from${G.cities.length ? ", most researchers in " + G.cities.slice(0, 5).map(c => `${c.city} (${fmt(c.people.size)})`).join(", ") : ""}. The lists of cities and institutions below the globe hold the same places as buttons.`);
   // ranked lists
   const sa = G.insts.filter(i => i.cc === "SA"), ab = G.insts.filter(i => i.cc !== "SA");
-  const card = (title, sub, rows, col) => { const m = rows.length ? rows[0].n : 1; return `<div class="plist-card"><h3>${title}</h3><p class="hint">${sub}</p><div class="rank">${rows.map((r, i) => `<button type="button" data-city="${esc(r.key)}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="ct">${fmt(r.n)}</span><span class="bar"><i style="width:${(r.n / m * 100).toFixed(1)}%;background:${col}"></i></span></button>`).join("") || `<p class="hint">Nothing matches the filters.</p>`}</div></div>`; };
+  const card = (title, sub, rows, col) => { const m = rows.length ? rows[0].n : 1; return `<div class="plist-card"><h3>${title}</h3><p class="hint">${sub}</p><div class="rank">${rows.map((r, i) => `<button type="button" data-city="${esc(r.key)}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="ct">${fmt(r.n)}<span class="sr-only"> ${r.n === 1 ? "researcher" : "researchers"}</span></span><span class="bar" aria-hidden="true"><i style="width:${(r.n / m * 100).toFixed(1)}%;background:${col}"></i></span></button>`).join("") || `<p class="hint">Nothing matches the filters.</p>`}</div></div>`; };
   $("places").innerHTML =
     card("Cities", `${fmt(G.cities.length)} cities, by researchers`, G.cities.map(c => ({ key: c.key, name: c.city, sub: c.cc === "SA" ? "" : region(c.cc), n: c.people.size })), "var(--sand)") +
     card("Saudi institutions", `${fmt(sa.length)} institutions inside the Kingdom`, sa.map(i => ({ key: i.city, name: i.name, sub: i.city.split("|")[0], n: i.people.size })), "var(--sand)") +
@@ -774,7 +1039,7 @@ function drawPlaceCard() {
     <ul>${[...c.insts].sort((a, b) => b[1].size - a[1].size).map(([n, s]) => `<li><span>${esc(n)}</span><span>${fmt(s.size)}</span></li>`).join("")}</ul>
     <h3>${ppl.length > 12 ? "Most papers here" : "Researchers"}</h3><div class="names">${ppl.slice(0, 12).map(o => `<button type="button" data-pi="${o.pi}">${esc(o.name)}</button>`).join("")}</div>
     ${ppl.length > 12 ? `<p style="margin-top:12px"><a href="#who" id="pc-all">See all ${fmt(ppl.length)} in ${esc(c.city)}</a></p>` : ""}</div>`;
-  $("pc-x").onclick = () => selectCity(null);
+  $("pc-x").onclick = e => { selectCity(null); if (!e.detail && G.from && G.from.dataset.city === c.key && document.contains(G.from)) G.from.focus(); };  // keyboard: back to the list entry that opened the card
   const all = $("pc-all"); if (all) all.onclick = () => { $("q").value = c.city; setQuery(); };
 }
 let playT = 0;
@@ -787,7 +1052,8 @@ function setupWhere() {
     playT = setInterval(() => { if (S.y1 >= D.maxYear) { stopPlay(); drawWhere(); return; } S.y1++; update(); }, 1100);
     update();
   };
-  $("places").onclick = e => { const b = e.target.closest("[data-city]"); if (!b) return; selectCity(b.dataset.city); $("globe").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); };
+  $("places").onclick = e => { const b = e.target.closest("[data-city]"); if (!b) return; selectCity(b.dataset.city); $("globe").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    G.from = b; const h = $("placecard").querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };  // focus moves to the city card that opened
 }
 
 // ---------- who: the sky
@@ -837,6 +1103,7 @@ function layoutSky(animate) {
   if (C.hover != null && !live.has(C.hover)) C.hover = null;
   $("glabels").innerHTML = gs.map(g => `<span class="gl" style="left:${Math.max(46, Math.min(w - 46, ox + g.x * s)).toFixed(1)}px;top:${(oy + (g.y - g.R) * s - 3).toFixed(1)}px">${C.mode === "field" ? `<i style="background:${fcol(g.key)}"></i>` : ""}${esc(C.mode === "field" ? fshort(g.key) : g.key)}<b>${fmt(g.arr.length)}</b></span>`).join("");
   for (const el of $("glabels").children) { const half = el.offsetWidth / 2 + 4, x = parseFloat(el.style.left); el.style.left = Math.max(half, Math.min(w - half, x)).toFixed(1) + "px"; if (parseFloat(el.style.top) < 22) el.style.top = "22px"; }
+  $("sky").setAttribute("aria-label", `One dot per researcher, ${fmt(F.list.length)} in all, grouped by ${{ field: "field", inst: "institution", city: "city", year: "year of first paper" }[C.mode]}: ${gs.slice(0, 12).map(g => `${C.mode === "field" ? fshort(g.key) : g.key} ${fmt(g.arr.length)}`).join(", ")}${gs.length > 12 ? ", and more" : ""}. The directory below lists everyone.`);
   C.anim = { t0: now, dur: animate && !REDUCED ? 950 : 0 }; skyKick();
 }
 function skyKick() { if (!C.raf && current() === "who") C.raf = requestAnimationFrame(skyFrame); }
@@ -885,16 +1152,87 @@ function qmatch(q, exactOnly) {
   };
 }
 function matchSet() {
-  const m = qmatch($("q").value), e = qmatch($("q").value, true);
+  const m = qmatchAny($("q").value), e = qmatchAny($("q").value, true);
   if (!m) { C.exact = null; return null; }
   C.exact = new Set(F.list.filter(o => e(o.pi, o.nkey)).map(o => o.pi));
   return new Set(F.list.filter(o => m(o.pi, o.nkey)).map(o => o.pi));
+}
+// Arabic search (backlog A6): the data has no Arabic names, so an Arabic query is
+// transliterated to several Latin spelling candidates on the client, then matched
+// exactly like an English query (reusing qmatch / nkey / skel), unioning the results.
+const AR_RE = /[؀-ۿ]/;
+const AR_WORDS = {
+  "محمد": ["mohammed", "muhammad", "mohamed", "mohammad"],
+  "عبدالله": ["abdullah", "abdallah"], "عبد الله": ["abdullah", "abdallah"],
+  "عبدالعزيز": ["abdulaziz", "abdelaziz"], "عبد العزيز": ["abdulaziz", "abdelaziz"],
+  "عبدالرحمن": ["abdulrahman", "abdelrahman"], "عبد الرحمن": ["abdulrahman", "abdelrahman"],
+  "عبدالملك": ["abdulmalik"], "عبد الملك": ["abdulmalik"],
+  "عبدالكريم": ["abdulkarim"], "عبدالوهاب": ["abdulwahab"], "عبدالاله": ["abdulilah", "abdullilah"],
+  "احمد": ["ahmed", "ahmad"], "أحمد": ["ahmed", "ahmad"],
+  "ابراهيم": ["ibrahim"], "إبراهيم": ["ibrahim"],
+  "عمر": ["omar", "umar"], "عثمان": ["othman", "osman"],
+  "فيصل": ["faisal", "faysal"], "سارة": ["sara", "sarah"], "سارا": ["sara", "sarah"],
+  "علي": ["ali"], "عبدالاحد": ["abdulahad"]
+};
+// one Arabic letter -> candidate Latin letters/digraphs, most likely first
+const AR_LETTERS = {
+  "ا": ["a", ""], "أ": ["a", ""], "إ": ["i", "e", ""], "آ": ["aa", "a"],
+  "ب": ["b"], "ت": ["t"], "ث": ["th", "t"], "ج": ["j", "g"], "ح": ["h"], "خ": ["kh"],
+  "د": ["d"], "ذ": ["dh", "z", "th"], "ر": ["r"], "ز": ["z"], "س": ["s"], "ش": ["sh"],
+  "ص": ["s"], "ض": ["d"], "ط": ["t"], "ظ": ["z", "dh"], "ع": ["a", "o", "u", ""], "غ": ["gh"],
+  "ف": ["f"], "ق": ["q", "k", "g"], "ك": ["k"], "ل": ["l"], "م": ["m"], "ن": ["n"],
+  "ه": ["h", "a", ""], "و": ["w", "o", "u", ""], "ي": ["y", "i", ""], "ى": ["a", "y"],
+  "ة": ["a", "ah", "", "h"], "ء": [""], "ئ": ["i", ""], "ؤ": ["o", "u", ""]
+};
+function arWordVariants(w) {
+  if (AR_WORDS[w]) return AR_WORDS[w];
+  let variants = [""];
+  for (const ch of w) {
+    const opts = AR_LETTERS[ch];
+    if (!opts) continue;  // diacritics, tatweel, digits: skip rather than break the word
+    const next = [];
+    outer: for (const v of variants) for (const o of opts) { next.push(v + o); if (next.length > 24) break outer; }
+    variants = next;
+  }
+  return [...new Set(variants)].filter(Boolean);
+}
+// Arabic "Al"/"El" definite article (ال) is written attached to the next word; split it
+// off so it lines up with nkey()/skel(), which already strip a leading al/el themselves.
+function arTranslitWord(w) {
+  let prefix = "";
+  if (/^ال/.test(w) && w.length > 2) { prefix = "al"; w = w.slice(2); }
+  const vs = arWordVariants(w);
+  if (!vs.length) return [w];
+  return prefix ? [...new Set(vs.flatMap(v => [prefix + v, prefix + "-" + v]))] : vs;
+}
+function translitQuery(q) {
+  let qn = q.normalize("NFC");
+  // dictionary keys with an internal space ("عبد الله") must survive the word split below
+  for (const key of Object.keys(AR_WORDS)) if (key.includes(" ")) qn = qn.split(key).join(key.replace(/\s+/g, ""));
+  const words = qn.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const perWord = words.map(arTranslitWord);
+  let combos = [""];
+  for (const opts of perWord) {
+    const next = [];
+    outer: for (const c of combos) for (const o of opts.slice(0, 16)) { next.push((c ? c + " " : "") + o); if (next.length > 600) break outer; }
+    combos = next;
+  }
+  return [...new Set(combos)];
+}
+// Run qmatch over every transliteration candidate and OR the results; for plain
+// English queries this is exactly the old qmatch, so English search is unchanged.
+function qmatchAny(q, exactOnly) {
+  if (!AR_RE.test(q)) return qmatch(q, exactOnly);
+  const fns = translitQuery(q).map(v => qmatch(v, exactOnly)).filter(Boolean);
+  if (!fns.length) return null;
+  return (pi, key) => fns.some(f => f(pi, key));
 }
 function inits(name) {
   const w = String(name).replace(/\b(?:Al|El|al|el)[\s-]+/g, "").replace(/\s+\d+$/, "").split(/[\s.]+/).filter(x => /^\p{L}/u.test(x) && x.length > 1);
   return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
 }
-function setQuery() { C.match = matchSet(); shown = 60; drawRows(); skyKick(); }
+function setQuery() { C.match = matchSet(); shown = 60; drawRows(); skyKick(); trackSearch(); }
 function setupWho() {
   const cv = $("sky"), tip = $("stip");
   const pick = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, slop = e.pointerType === "mouse" ? 4 : 14; let best = null, bd = 1e9; for (const nd of C.nodes.values()) { if (nd.dead || (C.match && !C.match.has(nd.pi))) continue; const d = Math.hypot(nd.x - x, nd.y - y) - nd.r; if (d < slop && d < bd) { bd = d; best = nd; } } return best; };
@@ -906,6 +1244,7 @@ function setupWho() {
   cv.addEventListener("pointerleave", () => { tip.hidden = true; if (C.hover != null) { C.hover = null; skyKick(); } });
   cv.addEventListener("click", e => { const nd = pick({ clientX: e.clientX, clientY: e.clientY, pointerType: matchMedia("(pointer: coarse)").matches ? "touch" : "mouse" }); if (nd) openProfile(nd.pi); });
   $("cmode").onclick = e => { const b = e.target.closest("button"); if (!b) return; C.mode = b.dataset.m; $("cmode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); layoutSky(true); };
+  $("whoview").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("v-who").classList.toggle("show-sky", b.dataset.m === "sky"); $("whoview").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (b.dataset.m === "sky") layoutSky(C.nodes.size === 0); };
   $("q").oninput = setQuery; setupQres();
   $("sort").onchange = drawRows; $("more").onclick = () => { shown += 60; drawRows(); };
   $("lucky").onclick = () => { const pool = C.match ? F.list.filter(o => C.match.has(o.pi)) : F.list; if (pool.length) openProfile(pool[Math.floor(Math.random() * pool.length)].pi); };
@@ -926,18 +1265,18 @@ function drawRows() {
   list.sort(sort === "name" ? (a, b) => a.name.localeCompare(b.name) : sort === "recent" ? (a, b) => b.last - a.last || b.n - a.n : (a, b) => b.n - a.n || a.name.localeCompare(b.name));
   if (C.match && C.exact) list.sort((a, b) => C.exact.has(b.pi) - C.exact.has(a.pi));  // exact matches first, then spelling variants
   $("dir-h").textContent = C.match ? `${plural(list.length, "match").replace("matchs", "matches")}` : "Directory";
-  let hidden = 0; const hiddenPi = []; const m = C.match && qmatch($("q").value);
+  let hidden = 0; const hiddenPi = []; const m = C.match && qmatchAny($("q").value);
   if (m) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && m(pi)) { hidden++; hiddenPi.push(pi); }
-  if (hiddenPi.length) { const ex = qmatch($("q").value, true); hiddenPi.sort((a, b) => ex(b) - ex(a) || P.persons[a].localeCompare(P.persons[b])); }
+  if (hiddenPi.length) { const ex = qmatchAny($("q").value, true); hiddenPi.sort((a, b) => ex(b) - ex(a) || P.persons[a].localeCompare(P.persons[b])); }
+  C.nres = C.match ? list.length + hidden : 0;
   const why = !withPre() ? `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} but ${hidden === 1 ? "has" : "have"} only arXiv preprints so far.` : `${plural(hidden, "more researcher")} ${hidden === 1 ? "matches" : "match"} outside the current filters.`;
-  const qs = $("q").value.trim(), ex = C.match && qmatch($("q").value, true);
+  const qs = $("q").value.trim(), ex = C.match && qmatchAny($("q").value, true);
   let hiddenExact = 0; if (ex) for (let pi = 0; pi < P.persons.length; pi++) if (!F.people.has(pi) && ex(pi)) hiddenExact++;
   const noExact = C.match && !(C.exact && C.exact.size) && !hiddenExact;
   const addLink = ` Not listed? <a href="#about" data-form>Add yourself, or correct an entry</a>.`;
   $("dir-sub").innerHTML = (C.match ? (noExact ? `No exact match for “${esc(qs)}”${list.length ? ", so these are similar spellings, not the same name" : ""}.${addLink}` : `for “${esc(qs)}”, similar spellings included, exact matches first. Everyone else is dimmed in the sky.`)
-      : qs && /[؀-ۿ]/.test(qs) ? `Search works with English spellings; Arabic names are not searchable yet. Showing everyone in the current filters.${addLink}`
       : `All ${fmt(list.length)} researchers in the current filters.`)
-  $("dir-sub").onclick = e => { if (e.target.closest && e.target.closest("[data-form]")) { e.preventDefault(); location.hash = "about"; setTimeout(() => { const f = $("self-panel"); if (f) f.scrollIntoView({ block: "start" }); }, 200); } };
+  $("dir-sub").onclick = e => { if (e.target.closest && e.target.closest("[data-form]")) { e.preventDefault(); formOpen(); location.hash = "about"; setTimeout(() => { const f = $("self-panel"); if (f) f.scrollIntoView({ block: "start" }); }, 200); } };
     + (hidden ? `<span class="dir-more">${why}${!withPre() ? ` <button class="btn" type="button" id="dir-pre">Include arXiv preprints</button>` : ""}</span>` : "");
   const dp = $("dir-pre"); if (dp) dp.onclick = () => { D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); };
   $("rows").innerHTML = list.slice(0, shown).map(o => { const pf = (P.prof || [])[o.pi];
@@ -946,34 +1285,144 @@ function drawRows() {
   drawQres(list, hidden, hiddenPi);
 }
 // search results right under the box, so a search never sends you hunting down the page
+let qliveT = 0;
 function drawQres(list, hidden, hiddenPi) {
   const box = $("qres"), q = $("q");
-  if (!C.match) { box.hidden = true; q.setAttribute("aria-expanded", "false"); return; }
+  clearTimeout(qliveT); box.classList.remove("kb"); q.removeAttribute("aria-activedescendant");
+  if (!C.match) { box.hidden = true; q.setAttribute("aria-expanded", "false"); $("qlive").textContent = ""; return; }
   const top = list.slice(0, 8);
   box.innerHTML = (top.length ? top.map((o, i) => { const pf = (P.prof || [])[o.pi];
     return `<button class="qr${i === 0 ? " on" : ""}" type="button" role="option" data-pi="${o.pi}"><span class="qf" style="--fc:${fcol(o.field)}">${pf && pf.img ? `<img src="${esc(pf.img)}" alt="" loading="lazy">` : esc(inits(o.name))}</span><span class="qn">${esc(o.name)}</span><span class="qm">${esc(ishort(o.inst))} · ${plural(o.n, "paper")}</span></button>`; }).join("")
     : (hidden ? "" : `<p class="qnone">No one matches “${esc(q.value.trim())}”.</p>`))
     + (hidden && !withPre() && top.length < 8 ? `<p class="qnone" style="padding:8px 8px 2px;font-size:12.5px">With arXiv preprints only so far</p>` + hiddenPi.slice(0, 8 - top.length).map(pi => { const pf = (P.prof || [])[pi];
       return `<button class="qr" type="button" role="option" data-pre-pi="${pi}"><span class="qf">${pf && pf.img ? `<img src="${esc(pf.img)}" alt="" loading="lazy">` : esc(inits(P.persons[pi]))}</span><span class="qn">${esc(P.persons[pi])}</span><span class="qm">arXiv preprints · tap to include them</span></button>`; }).join("") : "")
-    + `<div class="qfoot">${!(C.exact && C.exact.size) ? `<span style="flex-basis:100%">No exact match. <button class="btn" type="button" data-act="form" style="height:28px;margin-left:4px">Not listed? Add yourself</button></span>` : ""}<span>${list.length > top.length ? `${fmt(list.length)} matches` : ""}${hidden ? `${list.length > top.length ? " · " : ""}${fmt(hidden)} more with arXiv preprints only` : ""}</span><span style="display:flex;gap:8px">${hidden && !withPre() ? `<button class="btn" type="button" data-act="pre">Include them</button>` : ""}${list.length > top.length ? `<button class="btn" type="button" data-act="all">See all ↓</button>` : ""}</span></div>`;
+    + `<div class="qfoot">${!(C.exact && C.exact.size) ? `<span style="flex-basis:100%">No exact match. <button class="btn qadd" type="button" data-act="form">Not listed? Add yourself</button></span>` : ""}<span>${list.length > top.length ? `${fmt(list.length)} matches` : ""}${hidden ? `${list.length > top.length ? " · " : ""}${fmt(hidden)} more with arXiv preprints only` : ""}</span><span style="display:flex;gap:8px">${hidden && !withPre() ? `<button class="btn" type="button" data-act="pre">Include them</button>` : ""}${list.length > top.length ? `<button class="btn" type="button" data-act="all">See all ↓</button>` : ""}</span></div>`;
+  // screen readers: the result buttons form a listbox (the footer stays outside it); the arrow keys move aria-activedescendant
+  const opts = [...box.querySelectorAll("button.qr")];
+  if (opts.length) {
+    const lb = document.createElement("div"); lb.id = "qlist"; lb.setAttribute("role", "listbox"); lb.setAttribute("aria-label", "Matching researchers"); box.prepend(lb);
+    for (const el of [...box.children].slice(1)) { if (el.classList.contains("qfoot")) break; if (el.tagName === "P") el.setAttribute("aria-hidden", "true"); lb.appendChild(el); }
+    opts.forEach((b, i) => { b.id = "qo" + i; b.tabIndex = -1; b.setAttribute("aria-selected", "false"); });
+  }
   box.hidden = document.activeElement !== q && !box.contains(document.activeElement); q.setAttribute("aria-expanded", String(!box.hidden));
+  qliveT = setTimeout(() => { if (document.activeElement === q && !box.hidden) $("qlive").textContent = opts.length
+    ? `${plural(list.length, "match").replace("matchs", "matches")}${hidden ? `, plus ${fmt(hidden)} with arXiv preprints only` : ""}. Up and down arrows choose a name, Enter opens it.` : "No one matches."; }, 700);
 }
 function setupQres() {
   const box = $("qres"), q = $("q");
-  const close = () => { box.hidden = true; q.setAttribute("aria-expanded", "false"); };
+  const close = () => { box.hidden = true; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); box.classList.remove("kb"); };
   box.addEventListener("mousedown", e => e.preventDefault());  // keep focus in the box while clicking a result
   box.onclick = e => { const b = e.target.closest("button"); if (!b) return; e.preventDefault();
     if (b.dataset.pi != null) { close(); openProfile(+b.dataset.pi); }
     else if (b.dataset.prePi != null) { const pi = +b.dataset.prePi; close(); D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); openProfile(pi); }
     else if (b.dataset.act === "all") { close(); q.blur(); document.querySelector(".dir-head").scrollIntoView({ behavior: "smooth", block: "start" }); }
-    else if (b.dataset.act === "form") { close(); location.hash = "about"; setTimeout(() => { const f = $("self-panel"); if (f) f.scrollIntoView({ block: "start" }); }, 200); }
+    else if (b.dataset.act === "form") { close(); formOpen(); location.hash = "about"; setTimeout(() => { const f = $("self-panel"); if (f) f.scrollIntoView({ block: "start" }); }, 200); }
     else if (b.dataset.act === "pre") { D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); q.focus(); } };
   q.addEventListener("focus", () => { if (C.match) { box.hidden = false; q.setAttribute("aria-expanded", "true"); } });
   q.addEventListener("blur", () => setTimeout(() => { if (!box.contains(document.activeElement) && document.activeElement !== q) close(); }, 120));
   q.addEventListener("keydown", e => { const items = [...box.querySelectorAll("button.qr")]; let i = items.findIndex(b => b.classList.contains("on"));
     if (e.key === "Escape") { close(); return; }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!items.length) return; e.preventDefault(); if (box.hidden) { box.hidden = false; } items[i] && items[i].classList.remove("on"); i = (i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; items[i].classList.add("on"); items[i].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!items.length) return; e.preventDefault(); if (box.hidden) { box.hidden = false; q.setAttribute("aria-expanded", "true"); } items[i] && items[i].classList.remove("on");
+      i = !box.classList.contains("kb") && e.key === "ArrowDown" ? Math.max(0, i) : (i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;  // the first Down marks the first result
+      items[i].classList.add("on"); items[i].scrollIntoView({ block: "nearest" });
+      box.classList.add("kb"); items.forEach((b, j) => b.setAttribute("aria-selected", String(j === i))); q.setAttribute("aria-activedescendant", items[i].id); }
     if (e.key === "Enter") { e.preventDefault(); const b = items[i] || items[0]; if (b) b.click(); } });
+}
+
+// ---------- co-authors: pairs from collaborations.json (P.co) where both people are in the current filters
+// P.cv (core/collab.py): each person's institution (current position on their profile, else latest paper) and its source.
+// P.cv.hide exists only in the owner preview (render_site.py --owner-preview): the prototype's "filtered" option.
+const V = { sel: null, shown: 50, mode: "all", keys: [] };
+const cvKey = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+const cshort = n => {
+  if (INST_SHORT[n]) return INST_SHORT[n];
+  const al = INST_ALIAS.find(([re]) => re.test(n)); if (al) return al[1].split(" ")[0];
+  const base = n.replace(/\s*\(.*?\)\s*/g, " ").trim(), u = base.replace("University", "Univ.");
+  if (u.length <= 22) return u;
+  const a = acro(base); return a.length >= 2 ? a : u.slice(0, 20) + "…";
+};
+function setupCollab() {
+  const cv = P.cv; if (!cv) return;
+  cv.orgSet = new Set(cv.org); cv.hideSet = cv.hide ? new Set(cv.hide) : null;
+  if (cv.hideSet) {
+    V.mode = "filtered";
+    $("cv-mode").hidden = false;
+    $("cv-mode").innerHTML = `<button type="button" data-m="filtered">Filtered</button><button type="button" data-m="all">All pairs</button>`;
+    $("cv-own").hidden = false;
+    $("cv-own").innerHTML = `<span class="badge">Owner preview</span> “Filtered” leaves out the ${fmt(cv.hide.length)} people flagged unverified or as removal candidates in the owner-only data, as the prototype did. Not for publishing: next to the full list of pairs it would show who carries those flags.`;
+  }
+  $("cv-top").value = matchMedia("(max-width: 600px)").matches ? "10" : "25";
+  const reset = () => { V.sel = null; V.shown = 50; drawCollab(); };
+  $("cv-q").oninput = reset; $("cv-top").onchange = reset;
+  $("cv-mode").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; V.mode = b.dataset.m; reset(); };
+  $("cv-mx").onclick = e => {
+    const b = e.target.closest("[data-k],[data-r]"); if (!b) return;
+    const k = b.dataset.k || "r" + b.dataset.r; V.sel = V.sel === k ? null : k; V.shown = 50; drawCollab();
+    if (V.sel && matchMedia("(max-width: 1099px)").matches) $("cv-ph").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+  };
+  $("cv-clear").onclick = () => { V.sel = null; V.shown = 50; drawCollab(); };
+  $("cv-more").onclick = () => { V.shown += 50; drawCollab(); };
+  $("cv-note").onclick = e => { if (e.target.id === "cv-pre") { D.venues.filter(isPre).forEach(v => S.venues.add(v)); update(); } };
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-cvq]"); if (!a) return; e.preventDefault();
+    $("cv-q").value = P.persons[+a.dataset.cvq]; V.sel = null; V.shown = 50;
+    if (current() === "collab") { closeSheet(); drawCollab(); scrollTo(0, 0); } else location.hash = "collab";
+  });
+}
+function drawCollab() {
+  const cv = P.cv;
+  if (!cv) { $("cv-h").textContent = "Co-author pairs are not in this build."; return; }
+  const hide = V.mode === "filtered" ? cv.hideSet : null, ok = pi => !(hide && hide.has(pi));
+  $("cv-mode").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === V.mode)));
+  const all = P.co.filter(([a, b]) => ok(a) && ok(b));
+  const base = all.filter(([a, b]) => F.people.has(a) && F.people.has(b));
+  const name = k => cv.names[k], instOf = pi => cv.inst[pi];
+  const keyOf = pi => V.keys[pi] || (V.keys[pi] = nkey(P.persons[pi] + " " + instWords(instOf(pi) >= 0 ? name(instOf(pi)) : "")));
+  const m = qmatch($("cv-q").value);
+  const hit = pi => !!m && m(pi, keyOf(pi));
+  const pairs = m ? base.filter(([a, b]) => hit(a) || hit(b)) : base;
+  // headline and counts
+  const withCo = new Set(); for (const [a, b] of base) { withCo.add(a); withCo.add(b); }
+  let inView = 0; for (const pi of F.people.keys()) if (ok(pi)) inView++;
+  $("cv-h").innerHTML = `<b>${fmt(base.length)}</b> co-author ${base.length === 1 ? "pair" : "pairs"} inside the atlas`;
+  $("cv-note").innerHTML = `${fmt(withCo.size)} of the ${plural(inView, "researcher")} in the current filters ${withCo.size === 1 ? "has" : "have"} a co-author here; ${fmt(inView - withCo.size)} ${inView - withCo.size === 1 ? "has" : "have"} none.`
+    + (base.length < all.length ? ` The filters hide ${fmt(all.length - base.length)} of the ${fmt(all.length)} pairs.` : "")
+    + (!withPre() ? ` <button class="btn" type="button" id="cv-pre">Include arXiv preprints</button>` : "");
+  // grid: institutions ranked by pairs; pairs with an unknown institution stay in the list only
+  const total = new Map(), cell = new Map(); let unknown = 0;
+  for (const [a, b] of pairs) {
+    const ia = instOf(a), ib = instOf(b);
+    if (ia < 0 || ib < 0) { unknown++; continue; }
+    total.set(ia, (total.get(ia) || 0) + 1); if (ib !== ia) total.set(ib, (total.get(ib) || 0) + 1);
+    const k = cvKey(ia, ib); cell.set(k, (cell.get(k) || 0) + 1);
+  }
+  const insts = [...total].sort((x, y) => y[1] - x[1] || name(x[0]).localeCompare(name(y[0]))).slice(0, +$("cv-top").value).map(d => d[0]);
+  let max = 1; for (const r of insts) for (const c of insts) max = Math.max(max, cell.get(cvKey(r, c)) || 0);
+  $("cv-mx").innerHTML = insts.length ? `<table class="cvm"><thead><tr><th></th>${insts.map(c => `<th scope="col" class="ch" title="${esc(name(c))}"><span>${esc(cshort(name(c)))}</span></th>`).join("")}</tr></thead><tbody>${insts.map(r => `<tr><th scope="row" class="rh"><button type="button" data-r="${r}" aria-pressed="${V.sel === "r" + r}" title="${esc(name(r))}: ${plural(total.get(r), "pair")}"><span class="l">${esc(ishort(name(r)))}</span><span class="s">${esc(cshort(name(r)))}</span>${cv.orgSet.has(r) ? `<span class="org">org</span>` : ""}</button></th>${insts.map(c => {
+      const k = cvKey(r, c), n = cell.get(k) || 0; if (!n) return `<td class="z"></td>`;
+      const a = Math.sqrt(n / max), lab = r === c ? `${plural(n, "pair")} inside ${name(r)}` : `${plural(n, "pair")} between ${name(r)} and ${name(c)}`;
+      return `<td><button type="button" data-k="${k}" aria-pressed="${V.sel === k}" aria-label="${esc(lab)}" title="${esc(lab)}" style="background:rgba(240,201,135,${(.1 + a * .9).toFixed(2)});color:${a > .5 ? "var(--sand-ink)" : "var(--ink)"}">${n}</button></td>`; }).join("")}</tr>`).join("")}</tbody></table>`
+    : `<p class="hint">No pairs with a known institution match.</p>`;
+  // pair list: the selected square or institution, else every pair in view
+  let list = pairs, head = "Pairs", lead = null;
+  if (V.sel && V.sel[0] === "r") {
+    const r = +V.sel.slice(1); list = pairs.filter(([a, b]) => instOf(a) === r || instOf(b) === r); head = `Pairs with someone at ${ishort(name(r))}`; lead = pi => instOf(pi) === r;
+  } else if (V.sel) {
+    const [x, y] = V.sel.split("|").map(Number); list = pairs.filter(([a, b]) => instOf(a) >= 0 && instOf(b) >= 0 && cvKey(instOf(a), instOf(b)) === V.sel);
+    head = x === y ? `Pairs inside ${ishort(name(x))}` : `${ishort(name(x))} and ${ishort(name(y))}`; lead = pi => instOf(pi) === x;
+  }
+  if (!lead && m) lead = hit;
+  list = list.slice().sort((p, q) => q[2] - p[2] || q[4] - p[4] || P.persons[p[0]].localeCompare(P.persons[q[0]]));
+  $("cv-ph").textContent = head; $("cv-clear").hidden = !V.sel;
+  $("cv-ps").textContent = list.length ? `${list.length > V.shown ? `Showing ${fmt(V.shown)} of ${fmt(list.length)}` : plural(list.length, "pair")}, most shared papers first.${!V.sel && unknown ? ` ${plural(unknown, "pair")} with an institution not known ${unknown === 1 ? "is" : "are"} listed here but not in the grid.` : ""}` : "";
+  const who = pi => {
+    const o = F.people.get(pi), k = instOf(pi), fs = o ? [...o.fc].filter(([f]) => f !== "Other ML").sort((a, b) => b[1] - a[1]).slice(0, 3) : [];
+    return `<button type="button" class="cvn" data-pi="${pi}"><span class="nm">${esc(P.persons[pi])}</span><span class="in"${k >= 0 ? ` title="${cv.how[pi] === 0 ? "Current position, from their profile" : "Institution on their latest paper here"}"` : ""}>${k >= 0 ? esc(ishort(name(k))) : "Institution not known"}</span>${fs.length ? `<span class="fs">${fs.map(([f]) => `<span><i style="background:${fcol(f)}"></i>${esc(fshort(f))}</span>`).join("")}</span>` : ""}</button>`;
+  };
+  $("cv-list").innerHTML = list.slice(0, V.shown).map(([a, b, n, y0, y1]) => { if (lead && !lead(a) && lead(b)) [a, b] = [b, a];
+    return `<li><div class="cvpp">${who(a)}${who(b)}</div><div class="cvpn"><b>${fmt(n)}</b><span>shared ${n === 1 ? "paper" : "papers"}</span><span class="num">${y0 === y1 ? y0 : y0 + "–" + y1}</span></div></li>`; }).join("")
+    || `<li><p class="hint">No pairs match${$("cv-q").value.trim() ? ` “${esc($("cv-q").value.trim())}”` : ""}.</p></li>`;
+  $("cv-more").hidden = list.length <= V.shown; $("cv-more").textContent = `Show more (${fmt(list.length - V.shown)} left)`;
 }
 
 // ---------- trends
@@ -991,15 +1440,18 @@ function drawTrends() {
     const h = w < 520 ? 250 : 330, m = { l: 38, r: 4, t: 22, b: 26 };
     const x = d3.scaleBand().domain(years).range([m.l, w - m.r]).paddingInner(.28).paddingOuter(.1), bw = Math.min(64, x.bandwidth());
     const y = d3.scaleLinear().domain([0, d3.max(tot) || 1]).nice().range([h - m.b, m.t]);
-    let s = `<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Papers by year"><g class="grid">${y.ticks(4).map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join("")}</g>`;
+    // screen readers and the keyboard get one focusable column per year (the drawing itself is hidden from them)
+    let hits = "", s = `<svg height="${h}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Papers by year, split by venue family"><g aria-hidden="true"><g class="grid">${y.ticks(4).map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join("")}</g>`;
     years.forEach((yy, i) => {
       const bx = x(yy) + (x.bandwidth() - bw) / 2; let acc = 0; const segs = groups.map(([g, , c]) => ({ g, c, v: byYG.get(yy + "|" + g) || 0 })).filter(d => d.v);
       segs.forEach((d, j) => { const yT = y(acc + d.v), yB = y(acc) - (j ? 2 : 0), hh = Math.max(1, yB - yT), last = j === segs.length - 1, r = last ? Math.min(4, hh, bw / 2) : 0;
         s += last ? `<path fill="${d.c}" d="M${bx},${yT + hh}V${yT + r}Q${bx},${yT} ${bx + r},${yT}H${bx + bw - r}Q${bx + bw},${yT} ${bx + bw},${yT + r}V${yT + hh}Z"/>` : `<rect x="${bx}" y="${yT}" width="${bw}" height="${hh}" fill="${d.c}"/>`; acc += d.v; });
       if (tot[i]) s += `<text x="${bx + bw / 2}" y="${y(tot[i]) - 7}" text-anchor="middle" style="fill:var(--ink)">${fmt(tot[i])}</text>`;
-      s += `<text x="${bx + bw / 2}" y="${h - 7}" text-anchor="middle">${w < 520 ? "’" + String(yy).slice(2) : yy}</text><rect class="hit" data-i="${i}" x="${x(yy) - x.step() * .14}" y="${m.t - 16}" width="${x.step()}" height="${h - m.b - m.t + 16}"/>`;
+      s += `<text x="${bx + bw / 2}" y="${h - 7}" text-anchor="middle">${w < 520 ? "’" + String(yy).slice(2) : yy}</text>`;
+      hits += `<rect class="hit" data-i="${i}" x="${x(yy) - x.step() * .14}" y="${m.t - 16}" width="${x.step()}" height="${h - m.b - m.t + 16}" tabindex="0" role="img" aria-label="${yy}: ${plural(tot[i], "paper")}${segs.length ? ": " + segs.map(d => `${d.g} ${fmt(d.v)}`).join(", ") : ""}"/>`;
     });
-    const el = $("c-years"), tip = $("ytip"); el.innerHTML = s + "</svg>";
+    const el = $("c-years"), tip = $("ytip"); el.innerHTML = s + "</g>" + hits + "</svg>";
+    if (!el._kb) { el._kb = 1; el.addEventListener("focusin", e => el.onpointermove(e)); el.addEventListener("focusout", () => { tip.hidden = true; }); }  // keyboard focus shows the same tooltip
     el.onpointermove = el.onclick = e => { const r = e.target.closest(".hit"); if (!r) { tip.hidden = true; return; } const i = +r.dataset.i, yy = years[i]; tip.hidden = false;
       tip.innerHTML = `<b>${yy} · ${plural(tot[i], "paper")}</b>` + groups.map(([g, , c]) => { const v = byYG.get(yy + "|" + g) || 0; return v ? `<span style="display:flex;justify-content:space-between;gap:16px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${c}"></i>${g}</span><span class="num" style="color:var(--ink)">${fmt(v)}</span></span>` : ""; }).join("");
       const fig = el.parentElement.getBoundingClientRect(), eb = el.getBoundingClientRect(), cx = eb.left - fig.left + x(yy) + x.bandwidth() / 2, tw = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(fig.width - tw - 6, cx - tw / 2)) + "px"; tip.style.top = (eb.top - fig.top + 4) + "px"; };
@@ -1014,15 +1466,15 @@ function drawTrends() {
     const line = vals.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(" L");
     return `<button class="sm" type="button" data-f="${esc(f)}" aria-pressed="${S.field === f}" title="${esc(f)}: ${vals.map((v, i) => years[i] + ": " + v).join(", ")}"><span class="t"><i style="background:${c}"></i>${esc(fshort(f))}</span><span class="v">${fmt(total)}<small>papers</small></span>
       <svg viewBox="0 0 ${W2} ${H2}" height="${H2}" preserveAspectRatio="none" aria-hidden="true"><path d="M${px(0)},${H2 - 2} L${line} L${px(vals.length - 1)},${H2 - 2}Z" fill="${c}" opacity=".18"/><path d="M${line}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-      <span class="hint num" style="display:flex;justify-content:space-between;font-size:11px"><span>${years[0]}</span><span>${years[years.length - 1]}</span></span></button>`;
+      <span class="hint num smx" aria-hidden="true"><span>${years[0]}</span><span>${years[years.length - 1]}</span></span><span class="sr-only">. Per year: ${vals.map((v, i) => years[i] + ": " + v).join(", ")}</span></button>`;
   }).join("");
   $("fields").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; S.field = S.field === b.dataset.f ? "" : b.dataset.f; update(); };
   // heatmap: one hue, low to high
   const cov = new Map(D.coverage.map(([v, y, n]) => [v + "|" + y, n]));
   const cnt = new Map(); for (const ki of F.papers) { const p = P.papers[ki], k = p[1] + "|" + p[2]; cnt.set(k, (cnt.get(k) || 0) + 1); }
   const vs = D.venues.filter(v => v !== "arxiv" && S.venues.has(v)).sort((a, b) => GROUPS.findIndex(g => g[1].includes(a)) - GROUPS.findIndex(g => g[1].includes(b)));
-  $("heat").innerHTML = `<table><thead><tr><th></th>${years.map(y => `<th style="text-align:center">${y}</th>`).join("")}</tr></thead><tbody>${vs.map(v => `<tr><th>${esc(D.venueNames[v] || v)}</th>${years.map(y => {
-    const n = cov.get(v + "|" + y); if (!n) return `<td style="color:var(--dim)" title="Not held or not read">·</td>`;
+  $("heat").innerHTML = `<table><caption class="sr-only">Percent of each venue's papers with one of these researchers as an author, by year</caption><thead><tr><th><span class="sr-only">Venue</span></th>${years.map(y => `<th scope="col" style="text-align:center">${y}</th>`).join("")}</tr></thead><tbody>${vs.map(v => `<tr><th scope="row">${esc(D.venueNames[v] || v)}</th>${years.map(y => {
+    const n = cov.get(v + "|" + y); if (!n) return `<td style="color:var(--dim)" title="Not held or not read"><span aria-hidden="true">·</span><span class="sr-only">not read</span></td>`;
     const c = cnt.get(v + "|" + y) || 0, r = c / n, a = Math.sqrt(Math.min(1, r / .05));
     return `<td title="${esc(D.venueNames[v] || v)} ${y}: ${c} of ${fmt(n)} papers" style="background:rgba(240,201,135,${(.05 + a * .95).toFixed(2)});color:${a > .55 ? "var(--sand-ink)" : "var(--mute)"}">${(100 * r).toFixed(r < .1 ? 1 : 0)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
 }
@@ -1051,15 +1503,21 @@ async function boot() {
     const [a, w] = await Promise.all([fetch("data/atlas.json").then(r => r.json()), fetch("data/world.json").then(r => r.json())]);
     D = a.D; P = a.P; W = w;
     P.coBy = new Map(); for (const [a, b, n, y0, y1] of P.co || []) { (P.coBy.get(a) || P.coBy.set(a, []).get(a)).push([b, n, y0, y1]); (P.coBy.get(b) || P.coBy.set(b, []).get(b)).push([a, n, y0, y1]); }
+    if (!Array.isArray(P.slug) || P.slug.length !== P.persons.length) P.slug = P.persons.map(slugify);  // an older atlas.json
+    P.slugIdx = new Map(); const twice = new Set();
+    P.slug.forEach((s, i) => { if (P.slugIdx.has(s)) twice.add(s); P.slugIdx.set(s, i); });
+    twice.forEach(s => P.slugIdx.delete(s));   // never open the wrong person: a shared slug falls back to a search
     P.skel = P.persons.map(skel);
     P.wsk = P.persons.map(nm => nkey(nm).split(/\s+/).filter(Boolean).map(x => [x, skel(x)]));
     P.best = P.persons.map(() => -1); for (const [pi, , li] of P.links) if (P.best[pi] < 0 || rank(li) < rank(P.best[pi])) P.best[pi] = li;
   } catch (e) { $("loading").textContent = "The atlas data could not be loaded. Reload the page to try again."; return; }
   $("loading").remove();
-  defaults(); buildFilters(); setupGlobe(); setupWhere(); setupWho(); compute(); syncFilters();
+  defaults(); buildFilters(); setupGlobe(); setupWhere(); setupWho(); setupCollab(); compute(); syncFilters();
   addEventListener("hashchange", show); show();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => kick());
 }
+const af = $("addform");
+if (af) { af.addEventListener("focusin", formOpen); af.addEventListener("click", e => { if (e.target.closest("button, a")) formOpen(); }); }
 boot();
 }
 </script>
@@ -1149,6 +1607,13 @@ boot();
     window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
     gtag("js", new Date()); gtag("config", GA_ID);
     addEventListener("hashchange", () => gtag("event", "page_view", { page_location: location.href, page_title: document.title + " " + location.hash }));
+    // Usage events from the page (C7). Only these names and parameters pass: no search text, no names.
+    const EV = { search: ["has_results"], profile_open: ["person_id"], form_open: [] };
+    window.atlasTrack = (name, params) => {
+      if (!EV[name]) return false;
+      const p = {}; EV[name].forEach(k => { if (params && params[k] != null) p[k] = String(params[k]); });
+      gtag("event", name, p); return true;
+    };
   };
   const ask = () => { box.hidden = false; };
   const v = localStorage.getItem(K);

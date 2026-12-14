@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ish3lan.github.io/saudi-ai-atlas/sitemap.xml

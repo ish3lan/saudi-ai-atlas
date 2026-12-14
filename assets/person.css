@@ -1,0 +1,74 @@
+/* Plain pages (p/*.html): the atlas's night look, from web/atlas3_template.html, with no script. */
+:root {
+  color-scheme: dark;
+  --night: #070b1a; --deep: #0b1130; --panel: #10183d; --panel2: #18224f;
+  --line: rgba(190,205,255,.14); --line2: rgba(190,205,255,.3);
+  --ink: #eef1fb; --mute: #a9b2d6; --dim: #7f89b3;
+  --sand: #f0c987; --sand-ink: #2a1d05; --sky: #7cc4ff;
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --kufi: "Reem Kufi", "IBM Plex Sans Arabic", sans-serif;
+  --pad: clamp(16px, 4vw, 40px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 16px/1.5 var(--body);
+  background-image: radial-gradient(1200px 700px at 85% -10%, rgba(70,96,200,.22), transparent 60%), radial-gradient(900px 600px at -10% 30%, rgba(240,201,135,.06), transparent 60%);
+  background-attachment: fixed; min-height: 100vh; overflow-x: hidden; }
+a { color: var(--sand); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; border-radius: 6px; }
+h1, h2 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+header.top { position: sticky; top: 0; z-index: 30; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 var(--pad); background: rgba(7,11,26,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); min-width: 0; }
+.brand .ar { font: 600 24px/1 var(--kufi); color: var(--sand); }
+.brand .en { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+@media (max-width: 420px) { .brand .en { display: none; } .brand::after { content: "Saudi AI Atlas"; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); } }
+.toplink { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line2); color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.toplink:hover { border-color: var(--sand); }
+
+main.pp { max-width: 860px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) var(--pad) 64px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--sand); margin-bottom: 14px; }
+h1 { font: 400 clamp(36px, 6.2vw, 64px)/1.04 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+h1 b { font-weight: 400; font-style: italic; color: var(--sand); }
+h2 { font: 400 clamp(24px, 3vw, 30px)/1.1 var(--display); margin-top: 36px; }
+.lede { color: var(--mute); max-width: 62ch; margin-top: 16px; font-size: clamp(15px, 1.3vw, 17px); }
+.hint { color: var(--dim); font-size: 13.5px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.facts { display: grid; gap: 10px; margin: 22px 0 0; font-size: 15px; }
+.facts div { display: grid; grid-template-columns: 132px 1fr; gap: 12px; }
+.facts dt { font: 500 11px/2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .facts div { grid-template-columns: 1fr; gap: 0; } }
+.plinks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.plinks a { color: var(--sky); text-decoration: none; } .plinks a:hover { text-decoration: underline; }
+
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line2); color: var(--ink); text-decoration: none; font-size: 14px; }
+.btn:hover { border-color: var(--sand); color: var(--sand); }
+.btn.primary { background: var(--sand); border-color: var(--sand); color: var(--sand-ink); font-weight: 600; }
+.btn.primary:hover { color: var(--sand-ink); filter: brightness(1.08); }
+
+h2 + .hint { margin-top: 6px; }
+.ppl { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.ppl li { padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+.ppl .vy { display: block; font: 400 11px var(--mono); letter-spacing: .06em; color: var(--dim); margin-bottom: 2px; }
+.ppl a { color: var(--ink); text-decoration-color: var(--line2); } .ppl a:hover { color: var(--sand); }
+.ppl .pa { display: block; font-size: 13px; color: var(--mute); margin-top: 3px; }
+.cos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--mute); text-decoration: none; font-size: 13px; }
+.chip:hover { border-color: var(--sand); color: var(--sand); }
+.chip .num { color: var(--sand); margin-left: 2px; }
+.note { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+.jump { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 22px; }
+.jump a { display: inline-grid; place-items: center; min-width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); text-decoration: none; font: 500 13px var(--mono); }
+.jump a:hover { border-color: var(--sand); color: var(--sand); }
+.az { list-style: none; margin: 10px 0 0; padding: 0; columns: 3 220px; column-gap: 24px; }
+.az li { break-inside: avoid; }
+.az a { display: block; padding: 6px 0; color: var(--ink); text-decoration: none; font-size: 15px; line-height: 1.3; }
+.az a:hover { color: var(--sand); }
