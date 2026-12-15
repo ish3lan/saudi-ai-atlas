@@ -66,6 +66,8 @@ bdi,.num{unicode-bidi:isolate}
 .facts>div{display:flex;align-items:baseline;gap:14px;padding-block:12px;border-top:1px solid var(--line)}
 .facts dt{color:var(--mute);font-size:15px;flex:0 0 170px}
 .facts dd{overflow-wrap:anywhere;min-width:0}
+.record-city{display:block}
+.facts dd bdi{unicode-bidi:isolate}
 .jump,.az{direction:ltr}
 .jump{display:flex;gap:5px;flex-wrap:wrap}
 .jump a{display:grid;place-items:center;min-width:36px;min-height:42px;background:var(--light);border-radius:4px;text-decoration:none}
