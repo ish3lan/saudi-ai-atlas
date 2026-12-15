@@ -592,6 +592,7 @@ body{overflow-x:clip}
 .seal.s5{font-size:12px}.seal.s6{font-size:10.5px}.seal.s7{font-size:9px;letter-spacing:0}
 .seal.logo{overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:none}
 .seal.logo img{display:block;width:100%;height:100%;object-fit:contain}
+.seal.logo.rev{background:#16302a;border-color:#16302a}
 .inst .in{display:flex;flex-direction:column;font-weight:600;font-size:15.5px;line-height:1.45;overflow-wrap:anywhere}
 .inst .in small{font-weight:400}
 .inst strong{font:600 27px/1 var(--serif);color:var(--dark)}
@@ -3600,7 +3601,8 @@ return `<td title="${c} / ${fmt(n)}" style="${tint(Math.sqrt(Math.min(1,r/.05)))
     const a = acro(n);
     return a.length >= 2 ? a.slice(0, 6) : String(n).replace(/\(.*?\)/g, " ").trim().split(/\s+/)[0].slice(0, 7).toUpperCase();
   };
-  // Official marks, taken from each institution's own website (web/assets/logos). Others keep a lettered seal.
+  // Each institution's own mark (web/assets/logos), taken from its website or, where that was out of reach, from
+  // Wikipedia / Wikimedia Commons or its public account. Others keep a lettered seal.
   const LOGOS = {
     "King Saud University": "ksu",
     "King Fahd University of Petroleum and Minerals": "kfupm",
@@ -3620,10 +3622,30 @@ return `<td title="${c} / ${fmt(n)}" style="${tint(Math.sqrt(Math.min(1,r/.05)))
     "Saudi Electronic University": "seu",
     "Saudi Aramco": "aramco",
     "University of Tabuk": "ut",
-    "University of Hail": "uoh"
+    "University of Hail": "uoh",
+    "HUMAIN": "humain",
+    "Imam Abdulrahman Bin Faisal University": "iau",
+    "King Abdulaziz City for Science and Technology": "kacst",
+    "Tuwaiq Academy": "tuwaiq",
+    "Prince Sultan University": "psu",
+    "Princess Nourah bint Abdulrahman University": "pnu",
+    "daldata.ai": "daldata",
+    "Abjad": "abjad",
+    "King Faisal University": "kfu",
+    "Islamic University of Madinah": "iu",
+    "University of Bisha": "ub",
+    "Jazan University": "jazanu",
+    "Elm Company": "elm",
+    "Alfaisal University": "alfaisal",
+    "Shaqra University": "su",
+    "THIQAH": "thiqah",
+    "Majmaah University": "mu",
+    "Naseej for Technology": "naseej",
+    "General Organization for Social Insurance": "gosi"
   };
+  const LOGO_ON_DARK = new Set(["daldata"]);  // published only in white
   const seal = n => {
-    if (Object.hasOwn(LOGOS, n)) return `<span class="seal logo" aria-hidden="true"><img src="assets/logos/${LOGOS[n]}.png" alt="" width="62" height="62" loading="lazy" decoding="async"></span>`;
+    if (Object.hasOwn(LOGOS, n)) return `<span class="seal logo${LOGO_ON_DARK.has(LOGOS[n])?" rev":""}" aria-hidden="true"><img src="assets/logos/${LOGOS[n]}.png" alt="" width="62" height="62" loading="lazy" decoding="async"></span>`;
     const s = sealText(n);
     let h = 0;
     for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
