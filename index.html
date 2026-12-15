@@ -588,8 +588,10 @@ body{overflow-x:clip}
 .pcard.more{grid-template-columns:1fr;place-items:center;text-align:center;font-weight:600;color:var(--green);background:var(--light);border-style:dashed}
 .insts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
 .inst{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px 16px;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:14px;transition:transform .18s,box-shadow .18s,border-color .18s}
-.seal{--c:var(--green);display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:50%;direction:ltr;font:700 14px/1 var(--body);letter-spacing:.02em;color:var(--dark);background:color-mix(in srgb,var(--c) 14%,var(--white));border:2px solid var(--c);box-shadow:inset 0 0 0 3px var(--white),inset 0 0 0 4px color-mix(in srgb,var(--c) 55%,transparent)}
+.seal{--c:var(--green);display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:14px;direction:ltr;font:700 14px/1 var(--body);letter-spacing:.02em;color:var(--dark);background:color-mix(in srgb,var(--c) 14%,var(--white));border:2px solid var(--c);box-shadow:inset 0 0 0 3px var(--white),inset 0 0 0 4px color-mix(in srgb,var(--c) 55%,transparent)}
 .seal.s5{font-size:12px}.seal.s6{font-size:10.5px}.seal.s7{font-size:9px;letter-spacing:0}
+.seal.logo{overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:none}
+.seal.logo img{display:block;width:100%;height:100%;object-fit:contain}
 .inst .in{display:flex;flex-direction:column;font-weight:600;font-size:15.5px;line-height:1.45;overflow-wrap:anywhere}
 .inst .in small{font-weight:400}
 .inst strong{font:600 27px/1 var(--serif);color:var(--dark)}
@@ -952,6 +954,7 @@ body{overflow-x:clip}
       <details class="card"><summary data-en="Papers checked by venue and year">الأوراق المفحوصة حسب المصدر والسنة</summary>
         <div class="scroll"><table><thead><tr><th data-en="Venue">المصدر</th><th data-en="Year">السنة</th><th data-en="Papers">الأوراق</th><th data-en="Saudi mention">ذِكر للسعودية</th></tr></thead><tbody id="cov"></tbody></table></div>
       </details>
+      <p class="hint foot" data-en="Institution logos belong to their owners and are shown only to identify them. The atlas is independent and is not endorsed by any institution.">شعارات الجهات ملك لأصحابها، ونعرضها للتعريف بها فقط. الأطلس مستقل ولا يمثّل أي جهة ولا يحظى بتزكيتها.</p>
       <p class="foot"><a href="p/index.html" data-en="All researcher pages, A to Z">جميع صفحات الباحثين بالترتيب الأبجدي</a></p>
       <div class="card" id="privacy" hidden>
         <h3 data-en="Visit statistics">إحصاءات الزيارات</h3>
@@ -3597,7 +3600,30 @@ return `<td title="${c} / ${fmt(n)}" style="${tint(Math.sqrt(Math.min(1,r/.05)))
     const a = acro(n);
     return a.length >= 2 ? a.slice(0, 6) : String(n).replace(/\(.*?\)/g, " ").trim().split(/\s+/)[0].slice(0, 7).toUpperCase();
   };
+  // Official marks, taken from each institution's own website (web/assets/logos). Others keep a lettered seal.
+  const LOGOS = {
+    "King Saud University": "ksu",
+    "King Fahd University of Petroleum and Minerals": "kfupm",
+    "Saudi Data and AI Authority (SDAIA)": "sdaia",
+    "King Abdulaziz University": "kau",
+    "King Salman Global Academy for Arabic Language": "ksgaal",
+    "King Salman Global Academy for Arabic Language (KSAA)": "ksgaal",
+    "King Salman Global Academy for Arabic Language (KSGAAL)": "ksgaal",
+    "King Abdullah University of Science and Technology": "kaust",
+    "Taibah University": "taibah",
+    "Umm Al-Qura University": "uqu",
+    "Imam Mohammad Ibn Saud Islamic University": "imamu",
+    "King Khalid University": "kku",
+    "Taif University": "tu",
+    "University of Jeddah": "uj",
+    "Prince Sattam bin Abdulaziz University": "psau",
+    "Saudi Electronic University": "seu",
+    "Saudi Aramco": "aramco",
+    "University of Tabuk": "ut",
+    "University of Hail": "uoh"
+  };
   const seal = n => {
+    if (Object.hasOwn(LOGOS, n)) return `<span class="seal logo" aria-hidden="true"><img src="assets/logos/${LOGOS[n]}.png" alt="" width="62" height="62" loading="lazy" decoding="async"></span>`;
     const s = sealText(n);
     let h = 0;
     for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
