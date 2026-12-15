@@ -1,7 +1,7 @@
 # Saudi AI Research Atlas
 
 An interactive atlas of Saudi researchers in AI: where they work, who they work with, and what they publish.
-Live site: https://ish3lan.github.io/saudi-ai-atlas/
+Live site: https://saudiaiatlas.com/
 
 Researchers are found through links their papers state to Saudi Arabia (an affiliation, an email, a sponsor or a grant)
 or a Saudi family name, and then checked against their own public pages. Corrections and new entries are welcome through
