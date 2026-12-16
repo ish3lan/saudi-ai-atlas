@@ -3982,10 +3982,11 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
 }
 </script>
 <script>
-// Analytics: only on the GitHub Pages site, only after the visitor accepts.
+// Analytics: only on the atlas's own website (not on copies hosted elsewhere), only after the visitor accepts.
 (() => {
   const GA_ID = "G-EN153001MG", K = "atlas-consent";
-  if (!/\.github\.io$/.test(location.hostname) || !/^G-[A-Z0-9]{6,}$/.test(GA_ID) || GA_ID === "G-PLACEHOLDER") return;
+  const SITE_HOST = "saudiaiatlas.com", here = location.hostname.replace(/^www\./, "");
+  if ((here !== SITE_HOST && !/\.github\.io$/.test(here)) || !/^G-[A-Z0-9]{6,}$/.test(GA_ID) || GA_ID === "G-PLACEHOLDER") return;
   const box = document.getElementById("consent"), priv = document.getElementById("privacy");
   if (priv) priv.hidden = false;
   let loaded = false;
