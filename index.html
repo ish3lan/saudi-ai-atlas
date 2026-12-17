@@ -14,11 +14,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="أطلس أبحاث الذكاء الاصطناعي السعودي">
 <meta name="twitter:description" content="تصفّح الباحثين وأوراقهم العلمية والجهات التي نشروا منها في السعودية وحول العالم.">
-<meta property="og:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=5ae361c3b5">
+<meta property="og:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=aaba943845">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Front page of the atlas: its title and the number of researchers, papers and cities it covers.">
-<meta name="twitter:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=5ae361c3b5">
+<meta name="twitter:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=aaba943845">
 <meta name="twitter:image:alt" content="Front page of the atlas: its title and the number of researchers, papers and cities it covers.">
 <meta name="theme-color" content="#f8f6ef">
 <link rel="preload" href="data/atlas.json" as="fetch" crossorigin>
@@ -218,13 +218,48 @@ input[type=search]:focus{outline:2px solid var(--green);outline-offset:1px}
 .row small{display:block;line-height:1.4;font-size:13px}
 .row .arr{color:var(--green);font-size:21px}
 #more,#cv-more{margin-block:24px}
-#sky{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:24px;margin:20px 0}
-.cluster{border-block-start:1px solid var(--line);padding-block-start:12px}
-.cluster h3{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500;margin-bottom:10px}
-.dots{display:flex;flex-wrap:wrap}
-.dots button{width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
-.dots i{border-radius:50%;width:var(--size);height:var(--size);background:var(--field)}
-.dots button:hover{outline:2px solid var(--dark)}
+#sky{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin:16px 0}
+.gcard{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.gcard.unk{background:transparent;border-style:dashed}
+.gcard h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font:600 17px/1.35 var(--body)}
+.gcard h3 b{font:500 24px/1 var(--serif);color:var(--green)}
+.gspark{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.gspark svg{direction:ltr;flex:0 0 132px;height:34px;overflow:visible}
+.gspark polyline{fill:none;stroke:var(--green);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gspark path{fill:var(--light);stroke:none}
+.gspark circle{fill:var(--green)}
+.gfaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gfaces button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:10px;font-size:12.5px;line-height:1.3;text-align:center;color:var(--ink)}
+.gfaces button:hover{background:var(--light)}
+.gfaces .face{width:44px;height:44px;font-size:16px}
+.gfaces small{color:var(--mute);font-size:11.5px}
+.gbar{display:flex;gap:2px;height:12px}
+.gbar button{min-width:3px;border-radius:3px;padding:0}
+.gbar button:hover{outline:2px solid var(--ink);outline-offset:1px}
+.gkey{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--mute)}
+.gkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:5px}
+.ginst{display:grid;gap:5px;font-size:13px}
+.ginst button{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:center;gap:8px;text-align:start;color:var(--ink);padding:2px 0}
+.ginst span{line-height:1.3}
+.ginst em{display:block;height:8px;border-radius:0 3px 3px 0;background:var(--green);font-style:normal}
+.ginst small{color:var(--mute)}
+.arname{font-family:var(--body);color:var(--mute);margin:2px 0 0;font-size:.82em;line-height:1.4;direction:rtl}
+.phead .arname{font-size:17px}
+.gall{align-self:flex-start;font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.ghead{margin:18px 0 4px;padding:16px;border-radius:14px;background:var(--white);border:1px solid var(--line)}
+.ghead h3{margin:0 0 4px;font:600 17px/1.4 var(--body)}
+.ghead p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.nbars{direction:ltr;display:flex;align-items:flex-end;gap:3px;height:120px}
+.nbars button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;padding:0;gap:3px;font-size:11px;color:var(--mute)}
+.nbars button i{width:100%;background:var(--green);border-radius:4px 4px 0 0;min-height:2px}
+.nbars button:hover i,.nbars button[aria-pressed=true] i{background:var(--dark)}
+.hgrid{display:grid;gap:3px;font-size:12px;overflow-x:auto}
+.hgrid .hc{display:grid;place-items:center;min-height:34px;border-radius:4px;padding:0;font-size:12.5px}
+.hgrid .hn{align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.hgrid .hf{font-size:11px;color:var(--mute);text-align:center;align-self:end;line-height:1.2}
+#gmore{margin:4px 0 20px}
+.dir-head{scroll-margin-top:calc(var(--header) + 16px)}
+.gchip{display:inline-flex;align-items:center;gap:6px;margin-inline-start:10px;padding:2px 10px;border-radius:99px;background:var(--light);font-size:14px;font-weight:500}
 .keys{gap:6px 18px;font-size:14px;margin-top:16px}
 .keys button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;font-weight:600}
 .keys button{min-height:38px}
@@ -483,7 +518,6 @@ thead th{z-index:2}
   .row small{font-size:12px}
   .qres{max-height:44dvh}
   .qfoot,.qnone{font-size:13px}
-  .dots button{width:32px;height:32px}
   .lang,.lang:lang(en){font-size:15px}
   #consent .btn{min-height:40px}
 }
@@ -857,7 +891,7 @@ body{overflow-x:clip}
     <div id="dir-search"></div>
     <div class="seg" id="whoview" role="group" aria-label="طريقة العرض" data-label="View">
       <button type="button" data-m="list" aria-pressed="true" data-en="List">قائمة</button>
-      <button type="button" data-m="sky" aria-pressed="false" data-en="Dot plot">تجمّعات</button>
+      <button type="button" data-m="sky" aria-pressed="false" data-en="Groups">مجموعات</button>
     </div>
     <button class="btn" id="lucky" type="button" data-en="Random profile">باحث عشوائي</button>
   </div>
@@ -869,11 +903,12 @@ body{overflow-x:clip}
         <button type="button" data-m="city" aria-pressed="false" data-en="City">المدينة</button>
         <button type="button" data-m="year" aria-pressed="false" data-en="First paper">أول نشر</button>
       </div>
-      <p class="hint" data-en="Each dot opens one researcher. Colour shows their most frequent field, size their paper count.">كل نقطة تفتح ملف باحث. يعبّر اللون عن مجاله الأكثر نشرًا والحجم عن عدد أوراقه.</p>
+      <p class="hint" id="ghint"></p>
     </div>
     <a href="#who" id="skip-groups" class="skip primary" data-en="Skip to list">تجاوز إلى القائمة</a>
+    <div id="ghead"></div>
     <div id="sky"></div>
-    <div class="keys" id="flegend"></div>
+    <button class="btn" id="gmore" type="button" hidden></button>
   </div>
   <div class="dir-head"><div><h2 id="dir-h"></h2><p class="hint" id="dir-sub"></p></div>
     <select id="sort" aria-label="ترتيب الدليل" data-label="Sort the directory"><option value="papers" data-en="Most papers">الأكثر نشرًا</option><option value="recent" data-en="Most recent">الأحدث نشرًا</option><option value="name" data-en="Name">حسب الاسم</option></select>
@@ -1966,7 +2001,7 @@ ${url?`<a href="${esc(url)}" target="_blank" rel="noopener" lang="en">${esc(p[3]
     facts.push([t("مجالات البحث", "Fields"), `<div class="fields">${[...o.fc].sort((a,b)=>b[1]-a[1]).map(([f,n])=>
 `<span><i style="background:${fcol(f)}"></i> ${esc(field(f))} <small>${n}</small></span>`).join("")}</div>`]);
     $("profile").innerHTML = `<div class="sheet-top">
-<div class="phead">${avatar(pi,"ava")}<div><small>${t("ملف الباحث","Researcher")}</small><h2>${esc(o.name)}</h2></div></div>
+<div class="phead">${avatar(pi,"ava")}<div><small>${t("ملف الباحث","Researcher")}</small><h2>${esc(o.name)}</h2>${P.ar?.[pi]?`<p class="arname" lang="ar" dir="rtl">${esc(P.ar[pi])}</p>`:""}</div></div>
 <button type="button" class="x" data-close aria-label="${t("إغلاق","Close")}">×</button></div>
 <div class="plinks">${(pf?.l||[]).filter(([,u])=>httpsOnly(u)).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(links[k]||k)}</a>`).join("")}</div>
 <div class="pacts">${CAN_SHARE?`<a class="btn" id="p-copy" href="#p/${esc(P.slug[pi])}">${t("نسخ الرابط","Copy link")}</a>`:""}
@@ -2781,20 +2816,24 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
     };
   }
 
+  const arFold = s => normalizeAr(String(s)).replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ء/g, "");
   function qmatchAny(q, exactOnly = false) {
     if (!AR_RE.test(q)) return qmatch(q, exactOnly);
     const n = normalizeAr(q),
       keys = [];
     if (!n) return null;
+    if (!P.arKeys) P.arKeys = (P.ar || []).map(a => a ? arFold(a) : "");
+    const na = arFold(q),
+      arHit = pi => na.length >= 2 && !!P.arKeys[pi] && P.arKeys[pi].includes(na);
     for (const [key, value] of P.aliases)
       if (key.includes(n)) keys.push(value);
     const placeHit = (pi, key) => keys.some(k => (key || P.allKeys[pi]).includes(k));
     if (keys.length && n.length >= 2 && (P.aliases.some(([key]) => key === n) || n.startsWith("جامع") || n.startsWith("مدين")))
-    return placeHit;
+    return (pi, key) => placeHit(pi, key) || arHit(pi);
     const fs = translitQuery(q.replace(/[\u064b-\u065f\u0670ـ]/g, "")).map(s => qmatch(s, exactOnly)).filter(Boolean);
-    if (!fs.length) return () => false;
+    if (!fs.length) return arHit;
     const phonetic = exactOnly ? null : arabicNameScore(q);
-    return (pi, key) => !!phonetic?.(pi) || fs.some(f => f(pi, key)) || (n.length >= 3 && placeHit(pi, key));
+    return (pi, key) => arHit(pi) || !!phonetic?.(pi) || fs.some(f => f(pi, key)) || (n.length >= 3 && placeHit(pi, key));
   }
 
   function indexSearch() {
@@ -2849,6 +2888,8 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
       compare = sort === "name" ? (a, b) => a.name.localeCompare(b.name) : sort === "recent" ?
       (a, b) => b.last - a.last || b.n - a.n : (a, b) => b.n - a.n || a.name.localeCompare(b.name);
     result = (match ? F.list.filter(o => match(o.pi, P.allKeys[o.pi])) : F.list.slice()).sort(compare);
+    C.base = result;
+    if (C.group) result = result.filter(o => gkey(o, C.group[0]) === C.group[1]);
     elsewhere = [];
     exact = 0;
     if (match) {
@@ -2879,6 +2920,11 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
   function drawRows() {
     $("dir-h").textContent = C.match ? plural(result.length, "match") : t("ضمن التصفية", "In this selection") + " · " + fmt(result
       .length);
+    if (C.group) $("dir-h").insertAdjacentHTML("beforeend", `<button type="button" class="gchip" id="gclear">${isolated(glabel(C.group[0], C.group[1]))} <span aria-label="${t("إزالة","Remove")}">×</span></button>`);
+    if ($("gclear")) $("gclear").onclick = () => {
+      C.group = null;
+      search(true);
+    };
     $("dir-sub").innerHTML = !C.match ? "" : (!exact && AR_RE.test($("q").value) && C.nres ? t("تظهر الأسماء كما نُشرت. ",
         "Names appear as published. ") : !exact ? t("لم نجد تطابقًا دقيقًا.", "No exact match.") + " " : "") +
       (elsewhere.length ?
@@ -2886,7 +2932,7 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
         "");
     if ($("dir-pre")) $("dir-pre").onclick = includeAll;
     $("rows").innerHTML = result.slice(0, shown).map(o => `<button type="button" class="row" data-pi="${o.pi}">${avatar(o.pi)}
-<span class="rn">${isolated(o.name)}</span><span class="place">${isolated(ishort(o.inst))}${o.insts.size>1?" "+latin("+"+(o.insts.size-1)):""}</span>
+<span class="rn">${isolated(o.name)}${P.ar?.[o.pi]?`<small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="place">${isolated(ishort(o.inst))}${o.insts.size>1?" "+latin("+"+(o.insts.size-1)):""}</span>
 <span class="rm">${esc(fshort(o.field))}</span><span class="rc">${plural(o.n,"paper")}<small>${latin(years(o.first,o.last))}</small></span>
 <span class="arr" aria-hidden="true">${t("←","→")}</span></button>`).join("") ||
       `<p class="foot">${t("لا توجد نتائج ضمن التصفية.","No results in this selection.")} <button type="button" class="textlink" data-act="form">${t("إضافة اسم","Add an entry")}</button></p>`;
@@ -3091,6 +3137,7 @@ ${ids.length?`<button type="button" class="btn" data-act="all">${t("كل الن�
       const b = e.target.closest("button");
       if (b) {
         C.mode = b.dataset.m;
+        C.allGroups = false;
         pressed("cmode", b);
         drawDots();
       }
@@ -3099,7 +3146,22 @@ ${ids.length?`<button type="button" class="btn" data-act="all">${t("كل الن�
       e.preventDefault();
       $("sort").focus();
     };
-    $("flegend").onclick = pickField;
+    $("gmore").onclick = () => {
+      C.allGroups = true;
+      drawDots();
+    };
+    $("groups").addEventListener("click", e => {
+      const b = e.target.closest("[data-g]");
+      if (!b) return;
+      e.preventDefault();
+      const [m, k, f] = JSON.parse(b.dataset.g);
+      if (f !== undefined && S.field !== f) {
+        S.field = f;
+        compute();
+        syncFilters();
+      }
+      showGroup(m, k);
+    });
   }
 
   function pressed(id, b) {
@@ -3113,26 +3175,130 @@ ${ids.length?`<button type="button" class="btn" data-act="all">${t("كل الن�
     update();
   }
 
+  const gkey = (o, m) => m === "field" ? o.field : m === "inst" ? o.inst : m === "city" ? o.city : o.first;
+  const glabel = (m, k) => m === "field" ? field(k) : m === "inst" ? institution(k) : m === "city" ? (city(k) || t("مدينة غير مسجّلة",
+    "City not recorded")) : t("أول نشر في ", "First paper in ") + k;
+  const gunknown = (m, k) => (m === "inst" && k === "Place not known") || (m === "city" && !k);
+  const pyears = o => new Set([...o.papers.keys()].map(k => P.papers[k][2]));
+  const shortName = n => {
+    const w = n.split(/\s+/);
+    return w.length > 2 ? w[0] + " " + w[w.length - 1] : n;
+  };
+  const gj = a => esc(JSON.stringify(a));
+
+  function showGroup(m, k) {
+    C.group = [m, k];
+    $("groups").hidden = true;
+    pressed("whoview", $("whoview").querySelector('[data-m="list"]'));
+    search(true);
+    $("dir-h").closest(".dir-head").scrollIntoView({
+      block: "start",
+      behavior: "smooth"
+    });
+  }
+
+  function fieldBar(m, k, people) {
+    const fc = new Map();
+    for (const o of people) fc.set(o.field, (fc.get(o.field) || 0) + 1);
+    const fs = [...fc].sort((a, b) => b[1] - a[1]),
+      n = people.length;
+    return `<div class="gbar" role="group" aria-label="${t("التوزيع حسب المجال","Split by field")}">${fs.map(([f,c])=>{
+const lab=esc(fshort(f)+" · "+fmt(c));
+return `<button type="button" style="flex:${c};background:${fcol(f)}" title="${lab}" aria-label="${lab}" data-g="${gj([m,k,f])}"></button>`;}).join("")}</div>
+<div class="gkey">${fs.slice(0,3).map(([f,c])=>`<span><i style="background:${fcol(f)}"></i>${esc(fshort(f))} ${latin(Math.round(100*c/n)+"%")}</span>`).join("")}</div>`;
+  }
+
+  function instRows(k, people) {
+    const ic = new Map();
+    let unk = 0;
+    for (const o of people) {
+      if (o.inst === "Place not known") unk++;
+      else ic.set(o.inst, (ic.get(o.inst) || 0) + 1);
+    }
+    const is = [...ic].sort((a, b) => b[1] - a[1]).slice(0, 3),
+      mx = is.length ? is[0][1] : 1;
+    return `<div class="ginst">${is.map(([i,c])=>`<button type="button" data-g="${gj(["inst",i,k])}" title="${esc(institution(i))}"><span>${isolated(institution(i))}</span><em style="width:${Math.max(4,100*c/mx)}%"></em><small>${fmt(c)}</small></button>`).join("")}</div>${unk?`<div class="gkey">${t("جهة غير مسجّلة:","Institution not recorded:")} ${fmt(unk)}</div>`:""}`;
+  }
+
+  function spark(series, ymax) {
+    const ys = Object.keys(series).map(Number).sort((a, b) => a - b),
+      W = 132,
+      H = 34,
+      x = i => (i / (ys.length - 1 || 1)) * W,
+      y = v => H - (v / ymax) * H;
+    const pts = ys.map((yr, i) => x(i).toFixed(1) + "," + y(series[yr]).toFixed(1)).join(" ");
+    const last = ys.length - 1;
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M0,${H} L${pts.replaceAll(" "," L")} L${W},${H}Z"/><polyline points="${pts}"/><circle cx="${x(last)}" cy="${y(series[ys[last]])}" r="3"/></svg>`;
+  }
+
   function drawDots() {
-    const groups = new Map();
-    for (const o of result) {
-      const k = ({
-        field: field(o.field),
-        inst: institution(o.inst),
-        city: city(o.city) || t("مدينة غير معروفة", "Unknown city"),
-        year: String(o.first)
-      })[C.mode];
+    const m = C.mode,
+      base = C.base || result,
+      groups = new Map();
+    for (const o of base) {
+      const k = gkey(o, m);
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(o);
     }
-    const sorted = [...groups].sort((a, b) => C.mode === "year" ? a[0] - b[0] : b[1].length - a[1].length);
-    $("sky").innerHTML = sorted.map(([key, people]) => `<section class="cluster"><h3>${isolated(key)}<b>${people.length}</b></h3><div class="dots">${people.map(o=>{
-const title=esc(o.name+" · "+fshort(o.field)+" · "+plural(o.n,"paper"));
-return `<button type="button" data-pi="${o.pi}" title="${title}" aria-label="${title}" style="--field:${fcol(o.field)};--size:${Math.min(22,6+Math.sqrt(o.n)*3)}px"><i></i></button>`;
-}).join("")}</div></section>`).join("");
-    $("flegend").innerHTML = Object.keys(FIELD).filter(f => f === S.field || result.some(o => o.field === f)).map(f =>
-      `<button type="button" data-f="${esc(f)}" aria-pressed="${S.field===f}"><i style="background:${fcol(f)}"></i>${esc(fshort(f))}</button>`
-      ).join("");
+    let sorted = [...groups].sort((a, b) => m === "year" ? b[0] - a[0] : gunknown(m, a[0]) - gunknown(m, b[0]) || b[1].length - a[1].length);
+    const y0 = S.y0,
+      y1 = S.y1,
+      act = new Map();
+    let ymax = 1;
+    if (m !== "year")
+      for (const [k, people] of sorted) {
+        const ser = {};
+        for (let y = y0; y <= y1; y++) ser[y] = 0;
+        for (const o of people)
+          for (const y of pyears(o))
+            if (y in ser) ser[y]++;
+        act.set(k, ser);
+        if (!gunknown(m, k)) ymax = Math.max(ymax, ...Object.values(ser));
+      }
+    $("ghint").textContent = m === "year" ? t("كم باحثًا نشر أول ورقة في كل سنة، ومن هم.", "How many researchers published their first paper each year, and who they are.") :
+      t("لكل مجموعة: عدد الباحثين النشطين كل سنة (المقياس نفسه في كل البطاقات)، والأكثر نشرًا، وتوزيعها.",
+        "For each group: researchers active each year (same scale on every card), the most published, and the split.");
+    // headline chart
+    let head = "";
+    if (m === "year") {
+      const ys = sorted.slice().sort((a, b) => a[0] - b[0]),
+        mx = Math.max(...ys.map(g => g[1].length));
+      head = `<div class="ghead"><h3>${t("باحثون جدد كل سنة","New researchers each year")}</h3><p>${t("عدد من نشروا أول ورقة لهم في تلك السنة. اضغط سنة لعرض أسمائهم.","People whose first paper came out that year. Tap a year to list them.")}</p>
+<div class="nbars">${ys.map(([y,pp])=>`<button type="button" data-g="${gj(["year",y])}" aria-label="${y}: ${fmt(pp.length)}"><span>${fmt(pp.length)}</span><i style="height:${100*pp.length/mx}%"></i>${latin(String(y).slice(2))}</button>`).join("")}</div></div>`;
+    } else if (m === "inst") {
+      const ic = sorted.filter(g => !gunknown(m, g[0])).slice(0, 8),
+        fc = new Map();
+      for (const o of base) fc.set(o.field, (fc.get(o.field) || 0) + 1);
+      const fs = [...fc].sort((a, b) => b[1] - a[1]).slice(0, 5).map(g => g[0]);
+      let mx = 1;
+      const cell = (pp, f) => pp.filter(o => o.field === f).length;
+      for (const [, pp] of ic)
+        for (const f of fs) mx = Math.max(mx, cell(pp, f));
+      head = `<div class="ghead"><h3>${t("من يعمل على ماذا","Who works on what")}</h3><p>${t("عدد الباحثين في أكبر ثماني جهات حسب مجالهم الأكثر نشرًا. اضغط خانة لعرض الأسماء.","Researchers at the eight largest institutions, by their main field. Tap a square to list them.")}</p>
+<div class="hgrid" style="grid-template-columns:minmax(6em,1.4fr) repeat(${fs.length},minmax(38px,1fr))"><span></span>${fs.map(f=>`<span class="hf">${esc(fshort(f))}</span>`).join("")}
+${ic.map(([k,pp])=>`<span class="hn" title="${esc(institution(k))}">${isolated(cshort(k))}</span>`+fs.map(f=>{const c=cell(pp,f);return `<button type="button" class="hc" style="${tint(c/mx)}" data-g="${gj(["inst",k,f])}" aria-label="${esc(institution(k)+" · "+fshort(f)+": "+c)}">${c||""}</button>`;}).join("")).join("")}</div></div>`;
+    } else if (m === "city") {
+      head = `<p class="hint"><a href="#where">${t("هذه المدن نفسها على الخريطة","See these cities on the map")}</a></p>`;
+    }
+    $("ghead").innerHTML = head;
+    const limit = C.allGroups ? Infinity : 12;
+    $("gmore").hidden = sorted.length <= limit;
+    $("gmore").textContent = t("عرض كل المجموعات", "Show all groups") + " (" + fmt(sorted.length) + ")";
+    if (m === "year") sorted = sorted.filter(g => g[1].length);
+    $("sky").innerHTML = sorted.slice(0, limit).map(([k, people]) => {
+      const ser = act.get(k),
+        top6 = people.slice().sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6);
+      let line = "";
+      if (ser) {
+        const ys = Object.keys(ser);
+        const a0 = ys[0], a1 = ys[ys.length - 1];
+        line = `<div class="gspark">${spark(ser, ymax)}<span>${t(`نشر ${fmt(ser[a0])} منهم في ${a0}، و${fmt(ser[a1])} في ${a1}`, `${fmt(ser[a0])} published in ${a0}, ${fmt(ser[a1])} in ${a1}`)}</span></div>`;
+      }
+      const split = m === "field" ? instRows(k, people) : fieldBar(m, k, people);
+      return `<section class="gcard${gunknown(m,k)?" unk":""}"><h3>${isolated(glabel(m,k))}<b>${fmt(people.length)}</b></h3>${line}
+<div class="gfaces">${top6.map(o=>`<button type="button" data-pi="${o.pi}">${avatar(o.pi)}<span>${isolated(shortName(o.name))}</span>${P.ar?.[o.pi]?`<small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}<small>${plural(o.n,"paper")}</small></button>`).join("")}</div>
+${split}<button type="button" class="gall" data-g="${gj([m,k])}">${t("عرض الجميع","Show all")} (${fmt(people.length)})</button></section>`;
+    }).join("");
   }
   const tint = a => a > .58 ? "background:#126454;color:#fff" : a > .38 ? "background:#86b9a6;color:#0b2a23" :
     a > .18 ? "background:#b0d2c1" : a > 0 ? "background:#d2e5da" : "background:#eeeee8";
@@ -3768,7 +3934,7 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
     const faces = [...F.list].sort((x, y) => ST.faceRank.get(x.pi) - ST.faceRank.get(y.pi)).slice(0, 40);
     $("people-h").textContent = t(`${plural(F.people.size,"researcher")} في الأطلس`, `${plural(F.people.size,"researcher")} in the atlas`);
     $("faces").innerHTML = faces.map(o => `<button type="button" class="pcard" data-pi="${o.pi}" style="--fc:${fcol(o.field)}">${avatar(o.pi)}
-<span class="pn">${isolated(o.name)}</span><span class="pm">${isolated(ishort(o.inst))}</span>
+<span class="pn">${isolated(o.name)}${P.ar?.[o.pi]?`<small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="pm">${isolated(ishort(o.inst))}</span>
 <span class="pf">${plural(o.n,"paper")} · ${esc(fshort(o.field))}</span></button>`).join("") +
       (F.people.size > faces.length ? `<a class="pcard more" href="#who">${t("كل الباحثين","All researchers")} · ${fmt(F.people.size)}</a>` : "");
     $("all-people").textContent = t("الدليل الكامل", "Full directory") + " · " + fmt(F.people.size);

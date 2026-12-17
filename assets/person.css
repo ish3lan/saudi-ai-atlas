@@ -61,6 +61,7 @@ bdi,.num{unicode-bidi:isolate}
 .acts{margin-block:20px 36px}
 .identity{gap:24px}
 .identity>div{min-width:0}
+.arname{margin:4px 0 0;font:500 19px/1.5 "IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;color:#51655e}
 .identity img{flex:none;width:96px;height:96px;object-fit:cover;border-radius:50%}
 .jump,.ppl,.az,.facts{margin:24px 0}
 .facts>div{display:flex;align-items:baseline;gap:14px;padding-block:12px;border-top:1px solid var(--line)}
