@@ -14,11 +14,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="أطلس أبحاث الذكاء الاصطناعي السعودي">
 <meta name="twitter:description" content="تصفّح الباحثين وأوراقهم العلمية والجهات التي نشروا منها في السعودية وحول العالم.">
-<meta property="og:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=b8aff68c41">
+<meta property="og:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=370e1688e4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Front page of the atlas: its title and the number of researchers, papers and cities it covers.">
-<meta name="twitter:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=b8aff68c41">
+<meta name="twitter:image" content="https://saudiaiatlas.com/assets/og-image.jpg?v=370e1688e4">
 <meta name="twitter:image:alt" content="Front page of the atlas: its title and the number of researchers, papers and cities it covers.">
 <meta name="theme-color" content="#f8f6ef">
 <link rel="preload" href="data/atlas.json" as="fetch" crossorigin>
@@ -344,6 +344,13 @@ thead th{z-index:2}
 .cvm button:hover,.cvm button[aria-pressed=true]{outline:2px solid var(--copper);outline-offset:-2px}
 .cvm .rh button{text-align:start}
 #cv-list{max-height:650px;overflow:auto;scrollbar-width:thin;margin-top:15px}
+.cv-more2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:34px}
+.cvteams{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.cvteams li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-inline-start:4px solid var(--tc,#9bbcaf)}
+.cvteams .tm{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0}
+.cvteams .tm button{padding:2px 0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font-size:14px}
+.cvteams .tmeta{font-size:13px;color:var(--mute);line-height:1.5}
+#cv-abroad{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #cv-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-block-start:1px solid var(--line);padding:13px 2px}
 .cvpp{flex:1;border-inline-start:2px solid #9bbcaf;padding-inline-start:11px}
 .cvn{text-align:start;display:flex;flex-direction:column;gap:0;width:100%;padding:4px 6px;overflow-wrap:anywhere}
@@ -953,6 +960,19 @@ body{overflow-x:clip}
       <button class="btn" id="cv-more" type="button" hidden></button>
     </section>
   </div>
+  <div class="cv-more2">
+    <section class="chart">
+      <h2 data-en="Research teams">فرق بحثية</h2>
+      <p class="hint" data-en="Researchers joined by at least two shared papers form a team. Larger groups are split where the ties are weakest.">نعدّ الباحثين فريقًا إذا جمعتهم ورقتان مشتركتان على الأقل. تُقسَّم المجموعات الكبيرة عند أضعف الروابط.</p>
+      <ol id="cv-teams" class="cvteams"></ol>
+    </section>
+    <section class="chart">
+      <h2 data-en="Saudi institutions with partners abroad">تعاون الجهات السعودية مع جهات خارج المملكة</h2>
+      <p class="hint" data-en="Pairs where one author is at a Saudi institution and the other abroad. Select an institution to list its pairs.">ثنائيات يعمل أحد طرفيها في جهة سعودية والآخر خارج المملكة. اختر جهة لعرض ثنائياتها.</p>
+      <p id="cv-ab-sum"></p>
+      <div id="cv-abroad" class="chips"></div>
+    </section>
+  </div>
   <p class="hint foot" data-en="Institutions come from current profiles or the latest paper here. A pair with an unknown institution appears only in the list.">نستخدم جهة العمل الحالية إن توفّرت، وإلا فالجهة الواردة في أحدث ورقة. تظهر الثنائيات التي تنقصها بيانات الجهات في القائمة فقط.</p>
 </section>
 <section class="view" id="v-trends" aria-labelledby="tline">
@@ -1249,7 +1269,21 @@ body{overflow-x:clip}
     "Troy": "تروي",
     "Washington": "واشنطن",
     "Wichita": "ويتشيتا",
-    "York": "يورك"
+    "York": "يورك",
+    "Al Khobar": "الخبر",
+    "Mountain View": "ماونتن فيو",
+    "Yanbu": "ينبع",
+    "Waterloo": "واترلو",
+    "Jubail": "الجبيل",
+    "Vancouver": "فانكوفر",
+    "Regina": "ريجاينا",
+    "Detroit": "ديترويت",
+    "Coventry": "كوفنتري",
+    "Orléans": "أورليان",
+    "Clermont-Ferrand": "كليرمون فيران",
+    "Bangi": "بانغي",
+    "Berkeley": "بيركلي",
+    "Tampa": "تامبا"
   };
   const INSTITUTION = {
     "King Abdullah University of Science and Technology": "جامعة الملك عبدالله للعلوم والتقنية",
@@ -1318,7 +1352,61 @@ body{overflow-x:clip}
     "King Saud bin Abdulaziz University for Health Sciences": "جامعة الملك سعود بن عبدالعزيز للعلوم الصحية",
     "Saudi Center of Philosophy and Ethics": "المركز السعودي للفلسفة والأخلاق",
     "Riyadh (institution not named)": "الرياض (الجهة غير مذكورة)",
-    "Khobar (institution not named)": "الخبر (الجهة غير مذكورة)"
+    "Khobar (institution not named)": "الخبر (الجهة غير مذكورة)",
+    "University of Hafr Al-Batin": "جامعة حفر الباطن",
+    "Royal Commission for Jubail and Yanbu": "الهيئة الملكية للجبيل وينبع",
+    "Naif Arab University for Security Sciences": "جامعة نايف العربية للعلوم الأمنية",
+    "Jubail Industrial College": "كلية الجبيل الصناعية",
+    "Yanbu Industrial College": "كلية ينبع الصناعية",
+    "Ministry of Defense, Saudi Arabia": "وزارة الدفاع",
+    "Saudi Data AI Authority": "الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)",
+    "Effat University": "جامعة عفت",
+    "Almaarefa University": "جامعة المعرفة",
+    "Dar Al-Hekma University": "جامعة دار الحكمة",
+    "Education and Training Evaluation Commission (ETEC)": "هيئة تقويم التعليم والتدريب",
+    "Ministry of Education": "وزارة التعليم",
+    "King Abdullah International Medical Research Center": "مركز الملك عبدالله العالمي للأبحاث الطبية",
+    "Buraydah Colleges": "كليات بريدة الأهلية",
+    "University of Business and Technology": "جامعة الأعمال والتكنولوجيا",
+    "Okaz Organization for Press and Publications": "مؤسسة عكاظ للصحافة والنشر",
+    "Gulf College": "كلية الخليج",
+    "National Center for Artificial Intelligence, Riyadh, KSA": "المركز الوطني للذكاء الاصطناعي",
+    "Carnegie Mellon University": "جامعة كارنيغي ميلون",
+    "University of Oxford": "جامعة أكسفورد",
+    "University of Cambridge": "جامعة كامبريدج",
+    "Imperial College London": "إمبريال كوليدج لندن",
+    "University College London": "كلية لندن الجامعية",
+    "Columbia University": "جامعة كولومبيا",
+    "University of Central Florida": "جامعة سنترال فلوريدا",
+    "Georgia Institute of Technology": "معهد جورجيا للتقنية",
+    "University of Southern California": "جامعة جنوب كاليفورنيا",
+    "The University of Melbourne": "جامعة ملبورن",
+    "The University of Sydney": "جامعة سيدني",
+    "University of Southampton": "جامعة ساوثهامبتون",
+    "Lancaster University": "جامعة لانكستر",
+    "Durham University": "جامعة درم",
+    "University of York": "جامعة يورك",
+    "University of Exeter": "جامعة إكستر",
+    "University of Sheffield": "جامعة شيفيلد",
+    "University of Liverpool": "جامعة ليفربول",
+    "Newcastle University": "جامعة نيوكاسل",
+    "University of Warwick": "جامعة وارك",
+    "Mohamed bin Zayed University of Artificial Intelligence": "جامعة محمد بن زايد للذكاء الاصطناعي",
+    "University of California, Berkeley": "جامعة كاليفورنيا، بيركلي",
+    "University of California San Diego": "جامعة كاليفورنيا، سان دييغو",
+    "Texas A&M University": "جامعة تكساس إيه آند إم",
+    "Arizona State University": "جامعة ولاية أريزونا",
+    "George Washington University": "جامعة جورج واشنطن",
+    "Wichita State University": "جامعة ولاية ويتشيتا",
+    "RMIT University": "جامعة RMIT",
+    "Macquarie University": "جامعة ماكواري",
+    "University of Waterloo": "جامعة واترلو",
+    "Delft University of Technology": "جامعة دلفت للتقنية",
+    "Trinity College Dublin": "كلية ترينيتي دبلن",
+    "Google DeepMind (United Kingdom)": "Google DeepMind",
+    "Google (United States)": "Google",
+    "Amazon (United States)": "Amazon",
+    "Cohere (Canada)": "Cohere"
   };
   const FIELDS = {
     "LLMs & NLP": "النماذج اللغوية ومعالجة اللغة",
@@ -1337,6 +1425,7 @@ body{overflow-x:clip}
     NLP: "معالجة اللغة",
     Vision: "الرؤية",
     "General AI": "مؤتمرات الذكاء الاصطناعي",
+    "Speech, IR & robotics": "الكلام والاسترجاع والروبوتات",
     Journals: "المجلات",
     arXiv: "arXiv"
   };
@@ -1375,16 +1464,16 @@ body{overflow-x:clip}
         })) searchSent = q;
     }, 1500);
   }
-  const GROUPS = [
-    ["ML", ["icml", "neurips", "iclr", "aistats", "uai", "colt", "acml"], "#00705b"],
-    ["NLP", ["acl", "emnlp", "naacl", "eacl", "aacl", "findings", "coling", "lrec", "arabicnlp"], "#38658c"],
-    ["Vision", ["cvpr", "iccv"], "#ba582d"],
-    ["General AI", ["aaai", "ijcai"], "#983e56"],
-    ["Journals", ["jmlr", "tmlr", "tpami", "ijcv", "tacl", "cl", "aij", "jair"], "#a97920"],
-    ["arXiv", ["arxiv"], "#788780"]
-  ];
+  // Venue families come from the build (D.venueGroup, render_site.py VENUE_FAMILIES): every venue is in exactly one.
+  const GROUP_COL = {ML: "#00705b", NLP: "#38658c", Vision: "#ba582d", "General AI": "#983e56", "Speech, IR & robotics": "#5f5aa2", Journals: "#a97920", arXiv: "#788780"};
+  let GROUPS = [];
   const GROUP_OF = {};
-  GROUPS.forEach(([g, vs]) => vs.forEach(v => GROUP_OF[v] = g));
+  function setGroups() {   // after the data loads; an older atlas.json without venueGroup falls back to the venue kind
+    const vg = D.venueGroup || Object.fromEntries(D.venues.map(v => [v, D.venueKind[v] === "journal" ? "Journals" : D.venueKind[v] === "preprint" ? "arXiv" : "Speech, IR & robotics"]));
+    const names = [...Object.keys(GROUP_COL), ...new Set(Object.values(vg))].filter((g, i, a) => a.indexOf(g) === i);
+    GROUPS = names.map(g => [g, D.venues.filter(v => vg[v] === g), GROUP_COL[g] || "#788780"]).filter(([, vs]) => vs.length);
+    GROUPS.forEach(([g, vs]) => vs.forEach(v => GROUP_OF[v] = g));
+  }
   const FIELD = {
     "LLMs & NLP": ["#38658c", "LLMs & NLP"],
     "Computer vision": ["#ba582d", "Vision"],
@@ -1982,7 +2071,7 @@ body{overflow-x:clip}
       return `<li><span class="vy">${latin((D.venueNames[p[1]]||p[1])+" "+p[2])}
 <span>${esc(fshort(p[5]))}</span>${badge?`<b>${badge}</b>`:""}</span>
 ${url?`<a href="${esc(url)}" target="_blank" rel="noopener" lang="en">${esc(p[3])}</a>`:`<span class="title">${esc(p[3])}</span>`}
-<span class="pa">${isolated(institution(a?.[0]))}${source} · <span title="${esc(link(P.linkNames[li])[1])}">${esc(link(P.linkNames[li])[0])}</span></span></li>`;
+<span class="pa">${isolated(institution(a?.[0]))}${source} · <span title="${esc(link(P.linkNames[li])[1])}">${esc(link(P.linkNames[li])[0])}</span></span>${(P.alt?.[k]||[]).filter(httpsOnly).length?`<span class="pa">${t("نسخ أخرى","Other versions")}: ${P.alt[k].filter(httpsOnly).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(/arxiv\.org/.test(u)?"arXiv":new URL(u).hostname.replace(/^www\./,""))}</a>`).join(" · ")}</span>`:""}</li>`;
     }).join("");
     const nPre = ps.filter(([k]) => isPre(P.papers[k][1])).length;
     const facts = [];
@@ -2889,7 +2978,7 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
       (a, b) => b.last - a.last || b.n - a.n : (a, b) => b.n - a.n || a.name.localeCompare(b.name);
     result = (match ? F.list.filter(o => match(o.pi, P.allKeys[o.pi])) : F.list.slice()).sort(compare);
     C.base = result;
-    if (C.group) result = result.filter(o => gkey(o, C.group[0]) === C.group[1]);
+    if (C.group) result = result.filter(C.group[0] === "pinst" ? (ps => o => ps.has(o.pi))(instPeople(C.group[1])) : o => gkey(o, C.group[0]) === C.group[1]);
     elsewhere = [];
     exact = 0;
     if (match) {
@@ -3176,7 +3265,9 @@ ${ids.length?`<button type="button" class="btn" data-act="all">${t("كل الن�
   }
 
   const gkey = (o, m) => m === "field" ? o.field : m === "inst" ? o.inst : m === "city" ? o.city : o.first;
-  const glabel = (m, k) => m === "field" ? field(k) : m === "inst" ? institution(k) : m === "city" ? (city(k) || t("مدينة غير مسجّلة",
+  // the people an institution card counts: everyone with a paper from that institution in the current selection
+  const instPeople = k => (G.insts.find(i => i.name === k) || {people: new Set()}).people;
+  const glabel = (m, k) => m === "pinst" ? t("نشروا من ", "Published from ") + institution(k) : m === "field" ? field(k) : m === "inst" ? institution(k) : m === "city" ? (city(k) || t("مدينة غير مسجّلة",
     "City not recorded")) : t("أول نشر في ", "First paper in ") + k;
   const gunknown = (m, k) => (m === "inst" && k === "Place not known") || (m === "city" && !k);
   const pyears = o => new Set([...o.papers.keys()].map(k => P.papers[k][2]));
@@ -3392,6 +3483,15 @@ ${url ? `<a lang="en" href="${esc(url)}" target="_blank" rel="noopener">${esc(ti
         block: "start"
       });
     };
+    $("cv-abroad").onclick = e => {
+      const b = e.target.closest("[data-r]");
+      if (!b) return;
+      const k = "r" + b.dataset.r;
+      V.sel = V.sel === k ? null : k;
+      V.shown = 50;
+      drawCollab();
+      if (V.sel) $("cv-ph").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "start"});
+    };
     $("cv-clear").onclick = () => {
       V.sel = null;
       V.shown = 50;
@@ -3500,6 +3600,88 @@ return `<td><button type="button" data-k="${k}" title="${lab}" aria-label="${lab
     }).join("") || `<li>${t("لا توجد نتائج","No matching pairs")}</li>`;
     $("cv-more").hidden = V.shown >= list.length;
     $("cv-more").textContent = t("عرض المزيد", "Show more");
+    drawTeams(base, instOf, name);
+  }
+
+  // Research teams: people joined by >= 2 shared papers; a group larger than 12 is split by raising the threshold inside it.
+  function drawTeams(base, instOf, name) {
+    const edges = base.filter(e => e[2] >= 2);
+    const comps = (es, min) => {
+      const par = new Map(),
+        f = x => {
+          while (par.get(x) !== x) {
+            par.set(x, par.get(par.get(x)));
+            x = par.get(x);
+          }
+          return x;
+        };
+      for (const [a, b, n] of es) {
+        if (n < min) continue;
+        for (const x of [a, b])
+          if (!par.has(x)) par.set(x, x);
+        par.set(f(a), f(b));
+      }
+      const g = new Map();
+      for (const x of par.keys())(g.get(f(x)) || g.set(f(x), []).get(f(x))).push(x);
+      return [...g.values()];
+    };
+    const out = [];
+    const split = (people, min) => {
+      const set = new Set(people),
+        es = edges.filter(([a, b]) => set.has(a) && set.has(b));
+      for (const c of comps(es, min)) {
+        if (c.length < 3) continue;
+        if (c.length > 12 && min < 40) split(c, min + 1);
+        else out.push(c);
+      }
+    };
+    split([...new Set(edges.flatMap(e => [e[0], e[1]]))], 2);
+    const teams = out.map(c => {
+      const set = new Set(c),
+        es = edges.filter(([a, b]) => set.has(a) && set.has(b)),
+        deg = new Map(),
+        ins = new Map(),
+        fl = new Map();
+      for (const [a, b, n] of es) {
+        deg.set(a, (deg.get(a) || 0) + n);
+        deg.set(b, (deg.get(b) || 0) + n);
+      }
+      for (const pi of c) {
+        const k = instOf(pi);
+        if (k >= 0) ins.set(k, (ins.get(k) || 0) + 1);
+        const o = F.people.get(pi);
+        if (o) fl.set(o.field, (fl.get(o.field) || 0) + 1);
+      }
+      return {
+        c: c.sort((x, y) => deg.get(y) - deg.get(x)),
+        w: es.reduce((n, e) => n + e[2], 0),
+        y0: Math.min(...es.map(e => e[3])),
+        y1: Math.max(...es.map(e => e[4])),
+        ins: [...ins].sort((x, y) => y[1] - x[1]).map(d => d[0]),
+        field: [...fl].sort((x, y) => y[1] - x[1])[0]?.[0] || ""
+      };
+    }).sort((x, y) => y.w - x.w || y.c.length - x.c.length).slice(0, 8);
+    $("cv-teams").innerHTML = teams.map(T => `<li style="--tc:${fcol(T.field)}"><div class="tmeta">${plural(T.c.length,"researcher")} · ${esc(fshort(T.field))} · ${latin(years(T.y0,T.y1))}</div>
+<div class="tm">${T.c.slice(0,8).map(pi=>`<button type="button" class="cvn-t" data-pi="${pi}">${isolated(P.persons[pi])}</button>`).join("")}${T.c.length>8?`<span class="tmeta">${t("و"+fmt(T.c.length-8)+" آخرون","and "+fmt(T.c.length-8)+" more")}</span>`:""}</div>
+<div class="tmeta">${T.ins.slice(0,3).map(k=>isolated(institution(name(k)))).join(" · ")}</div></li>`).join("") || `<li>${t("لا توجد فرق في هذا الاختيار","No teams in this selection")}</li>`;
+    // Saudi institutions with partners abroad
+    const ccOf = k => (P.instGeo[name(k)] || [])[1] || "";
+    const away = new Map();
+    let n = 0;
+    for (const [a, b] of base) {
+      const ia = instOf(a),
+        ib = instOf(b);
+      if (ia < 0 || ib < 0) continue;
+      const sa = ccOf(ia) === "SA",
+        sb = ccOf(ib) === "SA";
+      if (sa === sb || !ccOf(ia) || !ccOf(ib)) continue;
+      n++;
+      const f = sa ? ib : ia;
+      away.set(f, (away.get(f) || 0) + 1);
+    }
+    const top = [...away].sort((x, y) => y[1] - x[1]).slice(0, 16);
+    $("cv-ab-sum").textContent = n ? t(`${plural(n,"pair")} تربط جهة سعودية بجهة في الخارج.`, `${plural(n,"pair")} link a Saudi institution with one abroad.`) : t("لا توجد ثنائيات من هذا النوع في الاختيار.", "No such pairs in this selection.");
+    $("cv-abroad").innerHTML = top.map(([k, c]) => `<button type="button" class="chip" data-r="${k}" aria-pressed="${V.sel==="r"+k}">${isolated(institution(name(k)))} <b class="num">${fmt(c)}</b></button>`).join("");
   }
   let selectedYear;
 
@@ -3556,7 +3738,7 @@ ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4" fill="${fcol(f)}"/>`)
     const venues = D.venues.filter(v => !isPre(v) && S.venues.has(v));
     $("heat").innerHTML = venues.length ? `<table><thead><tr><th>${t("المصدر","Venue")}</th>${ys.map(y=>`<th scope="col">${y}</th>`).join("")}</tr></thead>
 <tbody>${venues.map(v=>`<tr><th scope="row">${esc(D.venueNames[v]||v)}</th>${ys.map(y=>{
-const k=v+"|"+y,n=covered.get(k); if(!n)return '<td>—</td>';
+const k=v+"|"+y,n=covered.get(k); if(!n){const c=counts.get(k)||0; return c?`<td title="${t("الإجمالي غير معروف لهذه السنة","Venue total not known for this year")}">${c} / ?</td>`:`<td title="${t("لم تُقرأ هذه السنة","Not read for this year")}">—</td>`;}
 const c=counts.get(k)||0,r=c/n;
 return `<td title="${c} / ${fmt(n)}" style="${tint(Math.sqrt(Math.min(1,r/.05)))}">${r>0&&r<.0001?"&lt;0.01":r?(r*100).toFixed(2):"0"}%</td>`;
 }).join("")}</tr>`).join("")}</tbody></table>` : t("اختر مؤتمرًا أو مجلة من التصفية.", "Select a conference or journal in Filters.");
@@ -4026,14 +4208,19 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
     home.addEventListener("click", e => {
       const i = e.target.closest("[data-instq]"),
         f = e.target.closest("[data-field]");
-      if (i) { // the directory, searched for this institution in the page's language
-        $("q").value = institution(i.dataset.instq);
+      if (i) { // the directory, showing exactly the people this card counts (not a text search, which also matches education and jobs)
+        $("q").value = "";
+        C.group = ["pinst", i.dataset.instq];
         shown = 60;
         location.hash = "who";
       } else if (f) {
         stopPlay();
         const on = S.field !== f.dataset.field;
         S.field = on ? f.dataset.field : "";
+        if (on) { // a new exploration from the home page starts without an earlier search or group
+          $("q").value = "";
+          C.group = null;
+        }
         update();
         if (on) location.hash = "who";
       }
@@ -4091,6 +4278,7 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
       ]);
       D = a.D;
       P = a.P;
+      setGroups();
       W = w;
       P.coBy = new Map();
       for (const [a, b, n, y0, y1] of P.co || []) {
