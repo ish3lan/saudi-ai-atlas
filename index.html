@@ -67,6 +67,9 @@ a:hover{color:var(--copper)}
 ::selection{color:var(--dark);background:#f2d4bd}
 svg{display:block}
 svg:not(.mark){fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}
+/* the drawn charts in assets/viz-*.js set their own colours and size: undo the icon defaults above */
+.ptl svg,.vizbox svg{fill:#1f2a24;stroke:none;stroke-width:1;width:100%;height:auto}
+.ptl,.vizbox{margin:8px 0 18px}
 bdi,.num{unicode-bidi:isolate}
 .num,.years{direction:ltr;font-variant-numeric:tabular-nums}
 .sr-only,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -989,9 +992,30 @@ body{overflow-x:clip}
     <figcaption id="ytip" aria-live="polite"></figcaption>
   </figure>
   <figure class="chart">
+    <h2 data-en="New researchers each year">الباحثون الجدد كل سنة</h2>
+    <p class="hint" data-en="Each researcher counts once, in the year of their first paper in the atlas. Pick a year to list them.">يُحسب كل باحث مرة واحدة، في سنة أول ورقة له في الأطلس. اختر سنة لعرضهم.</p>
+    <div id="newcomers" class="vizbox"></div>
+  </figure>
+  <figure class="chart">
     <h2 data-en="Research fields">مجالات البحث</h2>
     <p class="hint" data-en="Each row shows all papers in one field on a common scale. Pick a field to filter the atlas. Classifications are estimates based on titles.">يوضّح كل صف حجم النشر في مجال بمقياس موحّد. اختر مجالًا لتصفية الأطلس. نُصنّف الأوراق آليًا من عناوينها وقد يخطئ التصنيف.</p>
     <div id="fields"></div>
+  </figure>
+  <figure class="chart">
+    <h2 data-en="How the mix of fields has changed">كيف تغيّر توزيع المجالات</h2>
+    <p class="hint" data-en="Share of each year’s papers in each field. Pick a field to filter the atlas.">نسبة أوراق كل سنة في كل مجال. اختر مجالًا لتصفية الأطلس.</p>
+    <div id="fshift" class="vizbox"></div>
+  </figure>
+  <figure class="chart" id="cited-fig" hidden>
+    <h2 data-en="Most-cited papers">أكثر الأوراق استشهادًا</h2>
+    <p class="hint" id="cited-note"></p>
+    <label class="hint"><span data-en="Year">السنة</span> <select id="cited-y"></select></label>
+    <ol class="ppl" id="cited"></ol>
+  </figure>
+  <figure class="chart">
+    <h2 data-en="Where they studied and where they work now">أين درسوا وأين يعملون الآن</h2>
+    <p class="hint" data-en="Only researchers whose PhD country and current country are known from their own pages. Pick a band to list those people.">يشمل فقط من عُرفت دولة الدكتوراه ودولة العمل الحالي من صفحاتهم. اختر مسارًا لعرض أصحابه.</p>
+    <div id="paths" class="vizbox"></div>
   </figure>
   <figure class="chart">
     <h2 data-en="Share of each venue’s papers">نسبة المشاركة في كل مؤتمر ومجلة</h2>
@@ -1135,6 +1159,9 @@ body{overflow-x:clip}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="assets/viz-timeline.js" defer></script>
+<script src="assets/viz-paths.js" defer></script>
+<script src="assets/viz-shift.js" defer></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -2070,7 +2097,7 @@ body{overflow-x:clip}
       const order = o.pos.get(k),
         badge = order === 1 ? t("المؤلف الأول", "First author") : order === -1 ? t("المؤلف الأخير", "Last author") : "";
       return `<li><span class="vy">${latin((D.venueNames[p[1]]||p[1])+" "+p[2])}
-<span>${esc(fshort(p[5]))}</span>${badge?`<b>${badge}</b>`:""}</span>
+<span>${esc(fshort(p[5]))}</span>${P.cit?.[k]>=0?`<span class="cit" title="${t("عدد الاستشهادات من OpenAlex، بتاريخ ","Citations from OpenAlex, as of ")}${esc(D.citAsof||"")}">${t("استشهادات: ","Cited ")}${fmt(P.cit[k])}</span>`:""}${badge?`<b>${badge}</b>`:""}</span>
 ${url?`<a href="${esc(url)}" target="_blank" rel="noopener" lang="en">${esc(p[3])}</a>`:`<span class="title">${esc(p[3])}</span>`}
 <span class="pa">${isolated(institution(a?.[0]))}${source} · <span title="${esc(link(P.linkNames[li])[1])}">${esc(link(P.linkNames[li])[0])}</span></span>${(P.alt?.[k]||[]).filter(httpsOnly).length?`<span class="pa">${t("نسخ أخرى","Other versions")}: ${P.alt[k].filter(httpsOnly).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(/arxiv\.org/.test(u)?"arXiv":new URL(u).hostname.replace(/^www\./,""))}</a>`).join(" · ")}</span>`:""}</li>`;
     }).join("");
@@ -2102,11 +2129,24 @@ ${url?`<a href="${esc(url)}" target="_blank" rel="noopener" lang="en">${esc(p[3]
 ${co.length?`<h3>${t("المؤلفون المشاركون","Co-authors in the atlas")} · ${co.length}</h3>
 <div class="cos">${co.slice(0,5).map(([q,n,y0,y1])=>`<button type="button" class="chip" data-pi="${q}" title="${plural(n,"shared paper")} · ${years(y0,y1)}">${isolated(P.persons[q])} <span class="num">${n}</span></button>`).join("")}</div>
 <a class="hint" href="#collab" data-cvq="${pi}">${t("عرض جميع الثنائيات وجهاتها","See all pairs and institutions")}</a>`:""}
+<h3>${t("على مرّ السنين","Over the years")}</h3>
+<div id="p-tl" class="ptl"></div>
 <h3>${t("الأوراق العلمية","Publications")} · ${ps.length}</h3>
 <p class="hint">${t("أوراق محكّمة","Peer-reviewed")} ${ps.length-nPre} ${nPre ? " · " + latin("arXiv " + nPre) : ""}${o.nFirst ? " · " + t("مؤلف أول", "First author in selection") + " " + o.nFirst : ""}</p>
 <p class="hint">${!$("fbadge").hidden?t("تنطبق التصفية على هذا الملف. ","Filters apply to this profile. "):""}${note} ${t("لا يتوفر ترتيب المؤلفين لكل الأوراق.","Author order is sometimes unavailable.")}</p>
 ${nPre&&!withPre()?`<p class="hint">${t("يعرض الملف المسوّدات أيضًا. لا تدخل في أعداد الخريطة والدليل ما لم تختر إضافتها.","This profile also lists preprints. They enter the map and directory counts only when you include them.")}</p>`:""}
 <ul class="ppl">${papers}</ul>`;
+    if (window.AtlasViz?.timeline) { // career timeline: papers by year, where they published from, and dated degrees
+      const yr = n => /^\d{4}$/.test(String(n || "").trim()) ? +n : null;
+      AtlasViz.timeline($("p-tl"), {
+        lang: ar ? "ar" : "en",
+        papers: ps.map(([k]) => { const r = P.papers[k]; return { year: r[2], field: ar ? field(r[5]) : r[5], color: fcol(r[5]), title: r[3], venue: D.venueNames[r[1]] || r[1], url: r[4] }; }),
+        places: ps.map(([k]) => { const a = o.aff.get(k); return a ? { year: P.papers[k][2], inst: institution(a[0]), country: P.instGeo[a[0]]?.[1] || "" } : null; }).filter(Boolean),
+        edu: (pf?.e || []).filter(e => ["bachelor", "master", "phd"].includes(e[0])).map(e => ({ level: e[0], inst: institution(e[1]), country: e[2], year: yr(e[3]) })),
+        now: null, y0: D.minYear, y1: D.maxYear
+      });
+      if (!$("p-tl").childElementCount) $("p-tl").previousElementSibling.remove();
+    } else { $("p-tl").previousElementSibling.remove(); $("p-tl").remove(); }
     $("p-me").onclick = () => openForm(o.name);
     $("p-lang").onclick = () => {
       switchLanguage();
@@ -2979,7 +3019,7 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
       (a, b) => b.last - a.last || b.n - a.n : (a, b) => b.n - a.n || a.name.localeCompare(b.name);
     result = (match ? F.list.filter(o => match(o.pi, P.allKeys[o.pi])) : F.list.slice()).sort(compare);
     C.base = result;
-    if (C.group) result = result.filter(C.group[0] === "pinst" ? (ps => o => ps.has(o.pi))(instPeople(C.group[1])) : o => gkey(o, C.group[0]) === C.group[1]);
+    if (C.group) result = result.filter(C.group[0] === "set" ? o => C.group[2].has(o.pi) : C.group[0] === "pinst" ? (ps => o => ps.has(o.pi))(instPeople(C.group[1])) : o => gkey(o, C.group[0]) === C.group[1]);
     elsewhere = [];
     exact = 0;
     if (match) {
@@ -3268,7 +3308,7 @@ ${ids.length?`<button type="button" class="btn" data-act="all">${t("كل الن�
   const gkey = (o, m) => m === "field" ? o.field : m === "inst" ? o.inst : m === "city" ? o.city : o.first;
   // the people an institution card counts: everyone with a paper from that institution in the current selection
   const instPeople = k => (G.insts.find(i => i.name === k) || {people: new Set()}).people;
-  const glabel = (m, k) => m === "pinst" ? t("نشروا من ", "Published from ") + institution(k) : m === "field" ? field(k) : m === "inst" ? institution(k) : m === "city" ? (city(k) || t("مدينة غير مسجّلة",
+  const glabel = (m, k) => m === "set" ? k : m === "pinst" ? t("نشروا من ", "Published from ") + institution(k) : m === "field" ? field(k) : m === "inst" ? institution(k) : m === "city" ? (city(k) || t("مدينة غير مسجّلة",
     "City not recorded")) : t("أول نشر في ", "First paper in ") + k;
   const gunknown = (m, k) => (m === "inst" && k === "Place not known") || (m === "city" && !k);
   const pyears = o => new Set([...o.papers.keys()].map(k => P.papers[k][2]));
@@ -3736,6 +3776,28 @@ ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4" fill="${fcol(f)}"/>`)
       return a.reduce((x, y) => x + y, 0);
     }
     $("fields").onclick = pickField;
+    const vfields = Object.keys(FIELD).map(key => ({ key, color: fcol(key), label: fshort(key) }));
+    if (window.AtlasViz?.newcomers) AtlasViz.newcomers($("newcomers"), {
+      lang: ar ? "ar" : "en", years: ys, fields: vfields, partialYear: D.maxYear,
+      people: [...F.people].map(([pi, o]) => { // first paper in the current selection
+        let k0 = -1;
+        for (const [k] of o.papers) if (k0 < 0 || P.papers[k][2] < P.papers[k0][2]) k0 = k;
+        return k0 < 0 ? null : { pi, first: P.papers[k0][2], field: P.papers[k0][5] };
+      }).filter(Boolean),
+      onPick: (pis, label) => pickSet(pis, label)
+    });
+    if (window.AtlasViz?.fieldShift) AtlasViz.fieldShift($("fshift"), {
+      lang: ar ? "ar" : "en", years: ys, fields: vfields, partialYear: D.maxYear,
+      counts: Object.fromEntries(Object.keys(FIELD).map(f => [f, Object.fromEntries(ys.map(y => [y, F.fieldYear.get(f + "|" + y)?.size || 0]))])),
+      onPick: f => { S.field = S.field === f ? "" : f; update(); }
+    });
+    drawCited(ys);
+    if (window.AtlasViz?.paths) AtlasViz.paths($("paths"), {
+      lang: ar ? "ar" : "en",
+      people: [...F.people.keys()].map(pi => { const p = P.path?.[pi] || []; return { pi, bachelor: p[0] || null, phd: p[1] || null, now: p[2] || null }; }).filter(o => o.phd && o.now),
+      cname: code => code === "SA" ? t("السعودية", "Saudi Arabia") : region(code),
+      onPick: (pis, label) => pickSet(pis, label)
+    });
     const venues = D.venues.filter(v => !isPre(v) && S.venues.has(v));
     $("heat").innerHTML = venues.length ? `<table><thead><tr><th>${t("المصدر","Venue")}</th>${ys.map(y=>`<th scope="col">${y}</th>`).join("")}</tr></thead>
 <tbody>${venues.map(v=>`<tr><th scope="row">${esc(D.venueNames[v]||v)}</th>${ys.map(y=>{
@@ -3743,6 +3805,37 @@ const k=v+"|"+y,n=covered.get(k); if(!n){const c=counts.get(k)||0; return c?`<td
 const c=counts.get(k)||0,r=c/n;
 return `<td title="${c} / ${fmt(n)}" style="${tint(Math.sqrt(Math.min(1,r/.05)))}">${r>0&&r<.0001?"&lt;0.01":r?(r*100).toFixed(2):"0"}%</td>`;
 }).join("")}</tr>`).join("")}</tbody></table>` : t("اختر مؤتمرًا أو مجلة من التصفية.", "Select a conference or journal in Filters.");
+  }
+
+  // Most-cited papers in the selection (user, 18 Dec: citations per paper and a most-cited list, no ranking of people).
+  // Older papers have had longer to be cited, so a year can be picked to compare papers of the same age.
+  function drawCited(ys) {
+    const fig = $("cited-fig");
+    fig.hidden = !D.citAsof || !P.cit;
+    if (fig.hidden) return;
+    const sel = $("cited-y"), keep = sel.value;
+    sel.innerHTML = `<option value="">${t("كل السنوات","All years")}</option>` + ys.slice().reverse().map(y => `<option>${y}</option>`).join("");
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+    const yr = +sel.value || 0;
+    const top = [...F.papers].filter(k => P.cit[k] >= 0 && (!yr || P.papers[k][2] === yr)).sort((a, b) => P.cit[b] - P.cit[a]).slice(0, 10);
+    const who = new Map(top.map(k => [k, []]));
+    for (const [pi, o] of F.people) for (const [k] of o.papers) if (who.has(k)) who.get(k).push(pi);
+    const matched = [...F.papers].filter(k => P.cit[k] >= 0).length;
+    $("cited-note").textContent = t(`من OpenAlex بتاريخ ${D.citAsof}. وُجد عدد الاستشهادات لـ ${fmt(matched)} من ${fmt(F.papers.size)} ورقة. الأوراق الأقدم أتيح لها وقت أطول، لذا يمكن اختيار سنة للمقارنة بين أوراق من العمر نفسه.`,
+      `From OpenAlex, as of ${D.citAsof}. Counts were found for ${fmt(matched)} of ${fmt(F.papers.size)} papers. Older papers have had longer to be cited; pick a year to compare papers of the same age.`);
+    $("cited").innerHTML = top.map(k => { const p = P.papers[k], url = httpsOnly(p[4]);
+      return `<li><span class="vy">${latin((D.venueNames[p[1]]||p[1])+" "+p[2])} <span>${esc(fshort(p[5]))}</span> <b>${t("استشهادات: ","Cited ")}${fmt(P.cit[k])}</b></span>
+${url?`<a href="${esc(url)}" target="_blank" rel="noopener" lang="en">${esc(p[3])}</a>`:`<span class="title">${esc(p[3])}</span>`}
+<span class="pa">${who.get(k).map(pi=>`<button type="button" class="chip" data-pi="${pi}">${isolated(P.persons[pi])}</button>`).join(" ")}</span></li>`; }).join("") || `<li class="hint">${t("لا توجد أعداد لهذه السنة.","No counts for this year.")}</li>`;
+    sel.onchange = () => drawCited(ys);
+    $("cited").onclick = e => { const b = e.target.closest("[data-pi]"); if (b) openProfile(+b.dataset.pi); };
+  }
+
+  function pickSet(pis, label) { // the directory, showing exactly the people a chart band or column holds
+    $("q").value = "";
+    C.group = ["set", label, new Set(pis)];
+    shown = 60;
+    location.hash = "who";
   }
 
   function drawAbout() {
