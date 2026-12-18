@@ -243,8 +243,9 @@ input[type=search]:focus{outline:2px solid var(--green);outline-offset:1px}
 .ginst span{line-height:1.3}
 .ginst em{display:block;height:8px;border-radius:0 3px 3px 0;background:var(--green);font-style:normal}
 .ginst small{color:var(--mute)}
-.arname{font-family:var(--body);color:var(--mute);margin:2px 0 0;font-size:.82em;line-height:1.4;direction:rtl}
+.arname{display:block;font-family:var(--body);color:var(--mute);margin:2px 0 0;font-size:.82em;line-height:1.4;direction:rtl}
 .phead .arname{font-size:17px}
+html[lang=en] .arname{text-align:left}html[lang=ar] .arname{text-align:right}
 .gall{align-self:flex-start;font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:4px}
 .ghead{margin:18px 0 4px;padding:16px;border-radius:14px;background:var(--white);border:1px solid var(--line)}
 .ghead h3{margin:0 0 4px;font:600 17px/1.4 var(--body)}
@@ -3021,7 +3022,7 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
         "");
     if ($("dir-pre")) $("dir-pre").onclick = includeAll;
     $("rows").innerHTML = result.slice(0, shown).map(o => `<button type="button" class="row" data-pi="${o.pi}">${avatar(o.pi)}
-<span class="rn">${isolated(o.name)}${P.ar?.[o.pi]?`<small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="place">${isolated(ishort(o.inst))}${o.insts.size>1?" "+latin("+"+(o.insts.size-1)):""}</span>
+<span class="rn">${isolated(o.name)}${P.ar?.[o.pi]?` <small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="place">${isolated(ishort(o.inst))}${o.insts.size>1?" "+latin("+"+(o.insts.size-1)):""}</span>
 <span class="rm">${esc(fshort(o.field))}</span><span class="rc">${plural(o.n,"paper")}<small>${latin(years(o.first,o.last))}</small></span>
 <span class="arr" aria-hidden="true">${t("←","→")}</span></button>`).join("") ||
       `<p class="foot">${t("لا توجد نتائج ضمن التصفية.","No results in this selection.")} <button type="button" class="textlink" data-act="form">${t("إضافة اسم","Add an entry")}</button></p>`;
@@ -3387,7 +3388,7 @@ ${ic.map(([k,pp])=>`<span class="hn" title="${esc(institution(k))}">${isolated(c
       }
       const split = m === "field" ? instRows(k, people) : fieldBar(m, k, people);
       return `<section class="gcard${gunknown(m,k)?" unk":""}"><h3>${isolated(glabel(m,k))}<b>${fmt(people.length)}</b></h3>${line}
-<div class="gfaces">${top6.map(o=>`<button type="button" data-pi="${o.pi}">${avatar(o.pi)}<span>${isolated(shortName(o.name))}</span>${P.ar?.[o.pi]?`<small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}<small>${plural(o.n,"paper")}</small></button>`).join("")}</div>
+<div class="gfaces">${top6.map(o=>`<button type="button" data-pi="${o.pi}">${avatar(o.pi)}<span>${isolated(shortName(o.name))}</span>${P.ar?.[o.pi]?` <small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}<small>${plural(o.n,"paper")}</small></button>`).join("")}</div>
 ${split}<button type="button" class="gall" data-g="${gj([m,k])}">${t("عرض الجميع","Show all")} (${fmt(people.length)})</button></section>`;
     }).join("");
   }
@@ -4116,7 +4117,7 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
     const faces = [...F.list].sort((x, y) => ST.faceRank.get(x.pi) - ST.faceRank.get(y.pi)).slice(0, 40);
     $("people-h").textContent = t(`${plural(F.people.size,"researcher")} في الأطلس`, `${plural(F.people.size,"researcher")} in the atlas`);
     $("faces").innerHTML = faces.map(o => `<button type="button" class="pcard" data-pi="${o.pi}" style="--fc:${fcol(o.field)}">${avatar(o.pi)}
-<span class="pn">${isolated(o.name)}${P.ar?.[o.pi]?`<small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="pm">${isolated(ishort(o.inst))}</span>
+<span class="pn">${isolated(o.name)}${P.ar?.[o.pi]?` <small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="pm">${isolated(ishort(o.inst))}</span>
 <span class="pf">${plural(o.n,"paper")} · ${esc(fshort(o.field))}</span></button>`).join("") +
       (F.people.size > faces.length ? `<a class="pcard more" href="#who">${t("كل الباحثين","All researchers")} · ${fmt(F.people.size)}</a>` : "");
     $("all-people").textContent = t("الدليل الكامل", "Full directory") + " · " + fmt(F.people.size);
