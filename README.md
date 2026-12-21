@@ -41,7 +41,31 @@ Save this example as an HTML file in the repository root and open it in a browse
 
 ### License
 
-The [MIT license](LICENSE-visualizations.txt) covers only `assets/viz-timeline.js`, `assets/viz-paths.js` and `assets/viz-shift.js`. It grants no rights to the research data, researcher profiles, photographs, logos, other site content or generation pipeline. Third-party dependencies retain their own licenses.
+The [MIT license](https://github.com/ish3lan/saudi-ai-atlas/blob/62c56f6c80ea2f4b8f8334d2707429ce576fadaa/LICENSE-visualizations.txt) covers only `assets/viz-timeline.js`, `assets/viz-paths.js` and `assets/viz-shift.js`. It grants no rights to the research data, researcher profiles, photographs, logos, other site content or generation pipeline. Third-party dependencies retain their own licenses.
+
+<details>
+<summary>MIT license text for the three scripts</summary>
+
+```text
+Copyright (c) 2026 Mohammed Alshaalan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+</details>
 
 ## Project updates and feedback
 
