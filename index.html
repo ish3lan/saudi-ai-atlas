@@ -684,7 +684,6 @@ body{overflow-x:clip}
 :lang(en).crumb:before{content:"←"}
 .toplink{font-weight:500;font-size:15px;color:var(--mute);text-decoration:none}
 .toplink:hover,.toplink[aria-current]{color:var(--green)}
-.js-reveal .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
 .js-reveal .rv.in{opacity:1;transform:none}
 @media(max-width:1120px){
   .hero2{min-height:0}
@@ -724,6 +723,76 @@ body{overflow-x:clip}
 }
 @media(pointer:coarse){.rib-nav{display:none}}
 @media(prefers-reduced-motion:reduce){.cue{animation:none}}
+
+/* Home page rework (22 Dec): faces first on the people cards, a band of this year's papers, year bars on the field
+   tiles, a size bar on each institution, and a footer with grouped links. */
+.ribbon{grid-auto-columns:minmax(188px,204px)}
+.pcard{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;text-align:center;gap:2px;min-height:0;padding:18px 12px 13px}
+.pcard .face{grid-row:auto;width:88px;height:88px;font-size:29px;margin-bottom:10px;box-shadow:0 0 0 3px var(--white),0 0 0 6px var(--fc,#c5d3cb)}
+.pcard .pn{display:flex;flex-direction:column;align-items:center;gap:1px}
+.pcard .pm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.pcard .pf{display:block;margin-top:7px;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.pcard .pf i{width:8px;height:8px;margin-inline-end:6px}
+.pcard .pk{font-size:12.5px;color:var(--mute)}
+.pcard.more{align-content:center;min-height:150px}
+.inst{position:relative;overflow:hidden;padding-bottom:17px}
+.inst .ibar{position:absolute;inset-block-end:0;inset-inline-start:0;height:5px;background:var(--green);border-start-end-radius:3px}
+.band.tint{background:#e4eee5}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rp{display:flex;flex-direction:column;gap:11px;min-height:212px;padding:18px 18px 15px;background:var(--white);border:1px solid #c9d8cc;border-top:5px solid var(--fc,var(--green));border-radius:6px 6px 14px 14px;transition:transform .18s,box-shadow .18s}
+.rp:hover{transform:translateY(-3px);box-shadow:0 10px 26px #18352b1f}
+.rp-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.rp-m .spot-f{font-size:13px}
+.rp-t{margin:0;font:500 19.5px/1.34 var(--serif);letter-spacing:-.01em;direction:ltr;text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.rp-t a{color:var(--ink);text-decoration:none}
+.rp-t a:hover{color:var(--green);text-decoration:underline}
+.rp-a{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto}
+.rp-a .who{padding:3px;padding-inline-end:11px}
+.rp-a .who .face{width:30px;height:30px;font-size:12px}
+.rp-a .who b{font-size:13.5px}
+.ftiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ftile{padding:15px 16px 14px;gap:2px;background:var(--paper)}
+.ftile:before{content:"";position:absolute;inset-block-start:0;inset-inline:0;height:5px;background:var(--fc)}
+.ftile .fn{min-height:3em;align-items:flex-start;font-size:15.5px}
+.ftile .fn i{margin-top:.5em}
+.ftile strong{font:500 34px/1.1 var(--serif);letter-spacing:-.03em;color:var(--dark)}
+.ftile small{padding:0}
+.ftile .fq{display:flex;align-items:baseline;gap:7px}
+.ftile .fsp{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:10px;direction:ltr;border-bottom:1px solid var(--line)}
+.ftile .fsp i{flex:1;min-height:1px;background:var(--fc);border-radius:2px 2px 0 0}
+.mapgrid .yb{min-width:0}
+.mapgrid .yb span{font-size:12.5px}
+.sitefoot{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:28px clamp(20px,4vw,56px);justify-content:stretch;align-items:start;margin:56px calc(-1*var(--gut)) -80px;padding:clamp(34px,4vw,54px) var(--gut) clamp(30px,3vw,44px);border:0;font-size:15px;color:#bdd0c6;background:linear-gradient(180deg,var(--night2),var(--night))}
+.sitefoot b{display:block;font:600 clamp(20px,1.8vw,25px)/1.4 var(--title);color:#fffaf0}
+:lang(en).sitefoot b{font-family:var(--serif);font-weight:500}
+.sitefoot p{margin-top:6px;max-width:34ch;line-height:1.7}
+.sitefoot nav{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.sitefoot h3{margin:0 0 3px;font:600 13.5px/1.5 var(--body);color:var(--gold)}
+.sitefoot h3:lang(en){font-size:12.5px;text-transform:uppercase;letter-spacing:.09em}
+.sitefoot a{color:var(--cream);text-decoration:none}
+.sitefoot a:hover{color:#fff;text-decoration:underline}
+.sitefoot :focus-visible{outline-color:var(--sand)}
+.js-reveal .rv{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
+@media(max-width:1000px){
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ftiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:840px){
+  .ribbon{grid-auto-columns:minmax(158px,43vw)}
+  .pcard{padding:16px 10px 13px}
+  .pcard .face{width:76px;height:76px;font-size:25px}
+  .sitefoot{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sitefoot>div{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .pgrid{grid-template-columns:minmax(0,1fr)}
+  .pgrid .rp:nth-child(n+4){display:none}
+  .rp{min-height:0}
+  .ftiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .ftile strong{font-size:28px}
+  .insts .inst:nth-child(n+9){display:none}
+  .inst{padding-block:10px 15px}
+}
 </style>
 </head>
 <body>
@@ -859,9 +928,22 @@ body{overflow-x:clip}
     <details class="card rv" id="allplaces"><summary data-en="All cities and institutions">كل المدن والجهات</summary><div id="places"></div></details>
   </div>
 
+  <div class="band tint" id="ch-papers">
+    <header class="chead rv">
+      <p class="kicker"><bdi class="num">04</bdi><span data-en="Papers">الأوراق</span></p>
+      <h2 id="papers-h"></h2>
+      <p class="hint" data-en="Papers from that year. Select an author to open their profile.">أوراق من تلك السنة. اختر مؤلفًا لفتح ملفه.</p>
+    </header>
+    <div class="pgrid rv" id="pgrid"></div>
+    <div class="cta-row rv">
+      <button class="btn primary" id="papers-more" type="button" data-en="Show other papers">اعرض أوراقًا أخرى</button>
+      <a class="btn" href="recent/index.html" data-en="All recent papers">كل الأوراق الحديثة</a>
+    </div>
+  </div>
+
   <div class="band alt" id="ch-fields">
     <header class="chead rv">
-      <p class="kicker"><bdi class="num">04</bdi><span data-en="Fields">المجالات</span></p>
+      <p class="kicker"><bdi class="num">05</bdi><span data-en="Fields">المجالات</span></p>
       <h2 data-en="What they work on">ماذا يبحثون؟</h2>
       <p class="hint" data-en="Estimated from paper titles. Pick a field to see its researchers.">تصنيف تقديري من عناوين الأوراق. اختر مجالًا لعرض باحثيه.</p>
     </header>
@@ -874,7 +956,7 @@ body{overflow-x:clip}
 
   <div class="band night flat" id="ch-collab">
     <header class="chead rv">
-      <p class="kicker"><bdi class="num">05</bdi><span data-en="Co-authors">التعاون</span></p>
+      <p class="kicker"><bdi class="num">06</bdi><span data-en="Co-authors">التعاون</span></p>
       <h2 data-en="Who publishes with whom">من ينشر مع من؟</h2>
       <p class="hint" id="duo-note"></p>
     </header>
@@ -1074,15 +1156,28 @@ body{overflow-x:clip}
   </div>
 </section>
 <footer class="sitefoot">
-  <a href="#about" data-v="about" data-en="About the atlas">عن الأطلس</a>
-  <a href="#collab" data-v="collab" data-en="Co-authors">التعاون البحثي</a>
-  <a href="#trends" data-v="trends" data-en="Publication trends">اتجاهات النشر</a>
-  <a href="p/index.html" data-en="All researchers, A to Z">جميع الباحثين أبجديًا</a>
-  <a href="institutions/index.html" data-en="Institutions">الجهات</a>
-  <a href="topics/index.html" data-en="Research fields">المجالات البحثية</a>
-  <a href="recent/index.html" data-en="Recent papers">أحدث الأوراق</a>
-  <a href="abroad/index.html" data-en="Researchers outside Saudi Arabia">الباحثون خارج المملكة</a>
-  <a href="changes/index.html" data-en="What's new">ما الجديد</a>
+  <div>
+    <b data-en="Saudi AI Research Atlas">أطلس أبحاث الذكاء الاصطناعي السعودي</b>
+    <p data-en="Built from what the papers themselves state.">مبني على ما تذكره الأوراق العلمية نفسها.</p>
+  </div>
+  <nav aria-label="تصفّح" data-label="Browse">
+    <h3 data-en="Browse">تصفّح</h3>
+    <a href="p/index.html" data-en="All researchers, A to Z">جميع الباحثين أبجديًا</a>
+    <a href="institutions/index.html" data-en="Institutions">الجهات</a>
+    <a href="topics/index.html" data-en="Research fields">المجالات البحثية</a>
+    <a href="recent/index.html" data-en="Recent papers">أحدث الأوراق</a>
+    <a href="abroad/index.html" data-en="Researchers outside Saudi Arabia">الباحثون خارج المملكة</a>
+  </nav>
+  <nav aria-label="تحليلات" data-label="Analysis">
+    <h3 data-en="Analysis">تحليلات</h3>
+    <a href="#collab" data-v="collab" data-en="Co-authors">التعاون البحثي</a>
+    <a href="#trends" data-v="trends" data-en="Publication trends">اتجاهات النشر</a>
+  </nav>
+  <nav aria-label="عن الأطلس" data-label="About">
+    <h3 data-en="About">عن الأطلس</h3>
+    <a href="#about" data-v="about" data-en="How the atlas is built">كيف بُني الأطلس</a>
+    <a href="changes/index.html" data-en="What's new">ما الجديد</a>
+  </nav>
 </footer>
 </main>
 <div id="scrim" hidden></div>
@@ -4218,18 +4313,20 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
     $("people-h").textContent = t(`${plural(F.people.size,"researcher")} في الأطلس`, `${plural(F.people.size,"researcher")} in the atlas`);
     $("faces").innerHTML = faces.map(o => `<button type="button" class="pcard" data-pi="${o.pi}" style="--fc:${fcol(o.field)}">${avatar(o.pi)}
 <span class="pn">${isolated(o.name)}${P.ar?.[o.pi]?` <small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="pm">${isolated(ishort(o.inst))}</span>
-<span class="pf">${plural(o.n,"paper")} · ${esc(fshort(o.field))}</span></button>`).join("") +
+<span class="pf"><i style="background:${fcol(o.field)}"></i><span>${esc(fshort(o.field))}</span></span><span class="pk">${plural(o.n,"paper")}</span></button>`).join("") +
       (F.people.size > faces.length ? `<a class="pcard more" href="#who">${t("كل الباحثين","All researchers")} · ${fmt(F.people.size)}</a>` : "");
     $("all-people").textContent = t("الدليل الكامل", "Full directory") + " · " + fmt(F.people.size);
     $("lucky-person").disabled = $("lucky-person2").disabled = !F.list.length;
     $("lucky-paper").disabled = ST.order.length < 2;
     // 02 institutions
     const named = i => !/not named\)|^Independent researcher$/.test(i.name);
-    $("insts").innerHTML = G.insts.filter(i => i.cc === "SA" && named(i)).slice(0, 12).map(i => {
+    const topInst = G.insts.filter(i => i.cc === "SA" && named(i)).slice(0, 12),
+      instMax = Math.max(1, ...topInst.map(i => i.people.size));
+    $("insts").innerHTML = topInst.map(i => {
       const c = G.cityBy.get(i.city);
       return `<button type="button" class="inst" data-instq="${esc(i.name)}">${seal(i.name)}
 <span class="in">${isolated(institution(i.name))}<small>${esc(c?city(c.city):"")}</small></span>
-<strong>${fmt(i.people.size)}<span class="sr-only"> ${t("باحث","researchers")}</span></strong></button>`;
+<strong>${fmt(i.people.size)}<span class="sr-only"> ${t("باحث","researchers")}</span></strong><i class="ibar" style="width:${i.people.size/instMax*100}%"></i></button>`;
     }).join("") || `<p class="hint">${t("لا توجد نتائج","No results")}</p>`;
     const away = G.insts.filter(i => i.cc !== "SA" && named(i)).slice(0, 12);
     $("abroad").innerHTML = away.map(i => `<button type="button" class="chip" data-instq="${esc(i.name)}">${isolated(institution(i.name))}
@@ -4254,9 +4351,27 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
       `${Math.round(fmax/fsum*100)}% من الأوراق في «${field(fr[0][0])}»`,
       `${Math.round(fmax/fsum*100)}% of the papers are in ${field(fr[0][0])}`) : "";
     $("fstrip").innerHTML = fr.map(([f, n]) => `<i data-field="${esc(f)}" style="flex-grow:${n};background:${fcol(f)}" title="${esc(field(f))} · ${plural(n,"paper")}"></i>`).join("");
-    $("ftiles").innerHTML = fr.map(([f, n]) => `<button type="button" class="ftile" data-field="${esc(f)}" style="--fc:${fcol(f)}" aria-pressed="${S.field===f}">
-<span class="fn"><i style="background:${fcol(f)}"></i>${esc(field(f))}</span><small>${plural(n,"paper")}</small>
-<i class="fbar" style="width:${n/fmax*100}%"></i></button>`).join("") || `<p class="hint">${t("لا توجد نتائج","No results")}</p>`;
+    const fys = range(S.y0, S.y1);
+    $("ftiles").innerHTML = fr.map(([f, n]) => {
+      const vs = fys.map(y => F.fieldYear.get(f + "|" + y)?.size || 0), vmax = Math.max(1, ...vs),
+        ph = plural(n, "paper"), noun = ph.replace(/^[\d,.\u066c]+\s*/, "");
+      return `<button type="button" class="ftile" data-field="${esc(f)}" style="--fc:${fcol(f)}" aria-pressed="${S.field===f}">
+<span class="fn"><i style="background:${fcol(f)}"></i>${esc(field(f))}</span><span class="fq">${noun!==ph?`<strong class="num">${fmt(n)}</strong><small>${esc(noun)}</small>`:`<strong>${esc(ph)}</strong>`}</span>
+${fys.length>1?`<span class="fsp" aria-hidden="true" title="${fys[0]}–${fys[fys.length-1]}">${vs.map(v=>`<i style="height:${v/vmax*100}%"></i>`).join("")}</span>`:""}</button>`;
+    }).join("") || `<p class="hint">${t("لا توجد نتائج","No results")}</p>`;
+    // 04 papers: six from the latest year in the selection, peer-reviewed ones and pictured authors first
+    let ly = 0;
+    for (const k of F.papers) if (P.papers[k][2] > ly) ly = P.papers[k][2];
+    const yearAll = [...F.papers].filter(k => P.papers[k][2] === ly),
+      rkey = ly + "|" + yearAll.length + "|" + S.field + "|" + F.papers.size;
+    if (ST.rkey !== rkey) {
+      const sc = k => (isPre(P.papers[k][1]) ? 0 : 2) + ([...ST.byPaper.get(k)].some(hasImg) ? 1 : 0);
+      ST.recent = shuffle(yearAll.filter(k => httpsOnly(P.papers[k][4]) && ST.byPaper.has(k))).sort((a, b) => sc(b) - sc(a));
+      ST.rkey = rkey;
+      ST.ri = 0;
+    }
+    $("papers-h").textContent = yearAll.length ? t(`${plural(yearAll.length,"paper")} في ${ly}`, `${plural(yearAll.length,"paper")} in ${ly}`) : t("لا توجد أوراق ضمن التصفية", "No papers in this selection");
+    drawRecent();
     // 05 co-authors: the pairs in the selection with the most shared papers
     const base = P.co.filter(([a, b]) => F.people.has(a) && F.people.has(b));
     const duos = [...base].sort((x, y) => y[2] - x[2] || (hasImg(y[0]) + hasImg(y[1])) - (hasImg(x[0]) + hasImg(x[1]))).slice(0, 6);
@@ -4269,8 +4384,25 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
 <strong>${fmt(n)}<small>${t("أعمال مشتركة","shared works")}</small></strong></button>`).join("");
   }
 
+  function drawRecent() {
+    const n = ST.recent.length, six = n ? Array.from({length: Math.min(6, n)}, (_, j) => ST.recent[(ST.ri + j) % n]) : [];
+    $("pgrid").innerHTML = six.map(k => {
+      const p = P.papers[k], url = httpsOnly(p[4]),
+        who = [...ST.byPaper.get(k)].sort((a, b) => Number(hasImg(b)) - Number(hasImg(a)) || P.persons[a].localeCompare(P.persons[b]));
+      return `<article class="rp" style="--fc:${fcol(p[5])}">
+<div class="rp-m"><span class="pill"><i style="background:${gcol(p[1])}"></i>${latin((D.venueNames[p[1]]||p[1])+" "+p[2])}</span><span class="spot-f"><i style="background:${fcol(p[5])}"></i>${esc(field(p[5]))}</span></div>
+<h3 class="rp-t" lang="en"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(p[3])}</a></h3>
+<div class="rp-a">${who.slice(0,2).map(pi=>`<button type="button" class="who" data-pi="${pi}">${avatar(pi)}<span><b>${isolated(P.persons[pi])}</b></span></button>`).join("")}${who.length>2?`<span class="hint">${latin("+"+(who.length-2))}</span>`:""}</div></article>`;
+    }).join("") || `<p class="hint">${t("لا توجد نتائج","No results")}</p>`;
+    $("papers-more").disabled = n <= 6;
+  }
+
   function setupStory() {
     const home = $("v-where");
+    $("papers-more").onclick = () => {
+      ST.ri = (ST.ri + 6) % Math.max(1, ST.recent.length);
+      drawRecent();
+    };
     $("spot").addEventListener("animationend", e => {
       if (e.target.classList.contains("spot-bar") && spotAuto()) spotNext(false);
     });
@@ -4351,8 +4483,9 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
             e.target.classList.add("in");
             io.unobserve(e.target);
           }
-        }), {
-          threshold: .08
+        }), {   // a little before the section reaches the screen, so nothing is ever blank while scrolling
+          rootMargin: "0px 0px 160px 0px",
+          threshold: 0
         });
         home.querySelectorAll(".rv").forEach(el => io.observe(el));
       }
