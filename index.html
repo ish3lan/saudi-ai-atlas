@@ -820,6 +820,7 @@ body{overflow-x:clip}
     <div class="insts rv" id="insts"></div>
     <h3 class="subh rv" data-en="And abroad">وخارج المملكة</h3>
     <div class="abroad rv" id="abroad"></div>
+    <div class="cta-row rv"><a class="btn primary" href="institutions/index.html" data-en="All institutions">كل الجهات</a><a class="btn" href="abroad/index.html" data-en="Researchers outside Saudi Arabia">الباحثون خارج المملكة</a></div>
   </div>
 
   <div class="band" id="ch-map">
@@ -867,7 +868,7 @@ body{overflow-x:clip}
     <p class="fshare rv" id="fshare"></p>
     <div class="fstrip rv" id="fstrip" aria-hidden="true"></div>
     <div class="ftiles rv" id="ftiles"></div>
-    <div class="cta-row rv"><a class="btn" href="#trends" data-en="All publication trends">كل اتجاهات النشر</a></div>
+    <div class="cta-row rv"><a class="btn primary" href="topics/index.html" data-en="All research fields">كل المجالات البحثية</a><a class="btn" href="recent/index.html" data-en="Recent papers">أحدث الأوراق</a><a class="btn" href="#trends" data-en="All publication trends">كل اتجاهات النشر</a></div>
   </div>
   <div class="zig flip" aria-hidden="true"></div>
 
@@ -4440,6 +4441,11 @@ ${REDUCED||ST.order.length<2?"":`<button class="playbtn" type="button" id="spot-
 (() => {
   const GA_ID = "G-EN153001MG", K = "atlas-consent";
   const SITE_HOST = "saudiaiatlas.com", here = location.hostname.replace(/^www\./, "");
+  // A copy of this page elsewhere (the Claude artifact) does not carry the plain pages: send those links to the site itself.
+  if (here !== SITE_HOST && !/\.github\.io$/.test(here) && !/^(localhost|127\.0\.0\.1)$/.test(here))
+    document.querySelectorAll('a[href^="p/"],a[href^="institutions/"],a[href^="topics/"],a[href^="recent/"],a[href^="abroad/"],a[href^="changes/"]').forEach(a => {
+      a.href = document.querySelector('link[rel="canonical"]').href + a.getAttribute("href"); a.target = "_blank"; a.rel = "noopener";
+    });
   if ((here !== SITE_HOST && !/\.github\.io$/.test(here)) || !/^G-[A-Z0-9]{6,}$/.test(GA_ID) || GA_ID === "G-PLACEHOLDER") return;
   const box = document.getElementById("consent"), priv = document.getElementById("privacy");
   if (priv) priv.hidden = false;
