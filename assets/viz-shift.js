@@ -1,13 +1,13 @@
 /* Atlas Trends charts: AtlasViz.newcomers + AtlasViz.fieldShift. Needs d3 v7 global. */
 (function () {
   var A = window.AtlasViz = window.AtlasViz || {};
-  var INK = '#1f2a24', MUTE = '#5d6b63', SURF = '#fbfaf6', GRID = '#e3e0d6', NS = 'http://www.w3.org/2000/svg', uid = 0;
+  var INK = '#0d1614', MUTE = '#55625d', SURF = '#ffffff', GRID = '#dde3df', NS = 'http://www.w3.org/2000/svg', uid = 0;
 
   function css() {
     if (document.getElementById('avz-css')) return;
     var s = document.createElement('style'); s.id = 'avz-css';
     s.textContent = '.avz{position:relative;color:' + INK + ';font-size:13px;line-height:1.45}' +
-      '.avz-lead{margin:0 0 8px;font-size:15px}.avz-note{margin:6px 0 0;font-size:12px;color:' + MUTE + '}' +
+      '.avz-lead{margin:0 0 8px;font-size:14px}.avz-note{margin:6px 0 0;font-size:12px;color:' + MUTE + '}' +
       '.avz svg{display:block;width:100%;height:auto;overflow:visible;font-family:inherit}' +
       '.avz [tabindex]{outline:none;cursor:pointer}.avz-col:focus-visible .avz-hit{stroke:' + INK + ';stroke-width:1.5}' +
       '.avz-hov .avz-col:not(.on) .avz-seg,.avz-hov .avz-layer:not(.on){opacity:.4}' +
@@ -100,7 +100,7 @@
       var b = by[p.first]; if (!b) return;
       var i = idx[p.field];
       if (i == null) {
-        if (idx._other == null) { F.push({ key: '_other', color: '#b9b5a8', label: t('مجال غير محدد', 'Field not set') }); idx._other = F.length - 1; years.forEach(function (y) { by[y].c.push(0); }); }
+        if (idx._other == null) { F.push({ key: '_other', color: '#b4c0ba', label: t('مجال غير محدد', 'Field not set') }); idx._other = F.length - 1; years.forEach(function (y) { by[y].c.push(0); }); }
         i = idx._other;
       }
       b.c[i]++; b.n++; b.pis.push(p.pi);
@@ -117,7 +117,7 @@
     var y = d3.scaleLinear().domain([0, d3.max(years, function (k) { return by[k].n; }) || 1]).nice(4).range([H - mb, mt]);
     var bw = Math.min(24, x.bandwidth()), short = x.step() < 36, tp = tip(el, svg, W);
     y.ticks(4).forEach(function (v) {
-      s('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: v ? GRID : '#cfcabb', 'stroke-width': 1 }, svg);
+      s('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: v ? GRID : '#b4c0ba', 'stroke-width': 1 }, svg);
       txt(svg, ar ? x1 + 4 : x0 - 4, y(v) + 4, nf(v), { 'text-anchor': ar ? 'start' : 'end', 'font-size': fs });
     });
     years.forEach(function (yr) {
@@ -198,7 +198,7 @@
       s('rect', { x: Math.min(xa, xb), y: mt, width: Math.abs(xb - xa), height: H - mb - mt, fill: o.hatch, opacity: 0.7, 'pointer-events': 'none' }, svg);
     }
     [0, 0.5, 1].forEach(function (v) {
-      s('line', { x1: ar ? x1 : x0 - 4, x2: ar ? x1 + 4 : x0, y1: y(v), y2: y(v), stroke: '#cfcabb' }, svg);
+      s('line', { x1: ar ? x1 : x0 - 4, x2: ar ? x1 + 4 : x0, y1: y(v), y2: y(v), stroke: '#b4c0ba' }, svg);
       txt(svg, ar ? x1 + 7 : x0 - 7, y(v) + 4, pc(v), { 'text-anchor': ar ? 'start' : 'end', 'font-size': fs });
     });
     var every = Math.ceil(32 / x.step()), n = years.length;

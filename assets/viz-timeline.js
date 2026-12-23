@@ -1,7 +1,7 @@
 /* Saudi AI Research Atlas: per-researcher career timeline. Plain JS, no build step.
    AtlasViz.timeline(el, {lang, papers, places, edu, now, y0, y1}) */
 (function () {
-  var NS = "http://www.w3.org/2000/svg", INK = "#1f2a24", MUTE = "#5d6b63", SURF = "#fbfaf6", RULE = "#e3e0d6";
+  var NS = "http://www.w3.org/2000/svg", INK = "#0d1614", MUTE = "#55625d", SURF = "#ffffff", RULE = "#dde3df";
   var STEP = 11, R = 4.5, CW = 6.2; // dot spacing, dot radius (9px + 2px ring), est. char width at 11px
 
   function S(tag, a, p) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
