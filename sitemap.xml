@@ -41,7 +41,6 @@
   <url><loc>https://saudiaiatlas.com/institutions/qassim-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/university-of-hail.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/king-salman-global-academy-for-arabic-language.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/institutions/queen-mary-university-of-london.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/university-of-manchester.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/university-of-michigan.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/university-of-cambridge.html</loc></url>
@@ -62,13 +61,11 @@
   <url><loc>https://saudiaiatlas.com/institutions/university-of-exeter.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/majmaah-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/cranfield-university.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/institutions/university-of-alabama-at-birmingham.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/king-faisal-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/center-for-complex-systems.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/qualcomm.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/certkor-ai.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/onaizah-colleges.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/institutions/university-of-york.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/prince-musaid-bin-abdulrahman-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/arizona-state-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/university-of-missouri.html</loc></url>
@@ -77,7 +74,6 @@
   <url><loc>https://saudiaiatlas.com/institutions/misraj.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/carnegie-mellon-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/naseej-for-technology.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/institutions/delft-university-of-technology.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/mohamed-bin-zayed-university-of-artificial-intelligence.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/lancaster-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/najran-university.html</loc></url>
@@ -116,6 +112,7 @@
   <url><loc>https://saudiaiatlas.com/institutions/confidential-employer-in-riyadh-per-orcid.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/king-abdullah-international-medical-research-center.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/princess-nora-bint-abdulrahman-university.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/institutions/queen-mary-university-of-london.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/saudi-center-of-philosophy-and-ethics.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/yokogawa-saudi-arabia.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/royal-commission-for-jubail-and-yanbu.html</loc></url>
@@ -500,7 +497,6 @@
   <url><loc>https://saudiaiatlas.com/p/elaf-alhazmi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/ahoud-alhazmi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/obai-bahwal.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/p/latifah-almurqren.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/manar-alohaly.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/abdurahmman-alzahrani.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/hulayyil-alshammari.html</loc></url>
@@ -1064,7 +1060,6 @@
   <url><loc>https://saudiaiatlas.com/p/saad-nasser-altamimi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/shaha-t-al-otaibi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/tariq-bin-saleh-alrayes.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/p/taha-m-alfakih.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/fatmah-yousef-assiri.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/asaad-m-algarni.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/rana-othman-alnashwan.html</loc></url>
@@ -1490,7 +1485,6 @@
   <url><loc>https://saudiaiatlas.com/p/abeer-alhuzali.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/adeem-alotaibi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/ahmed-zeyad-a-alzahrani.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/p/alaa-alqahtani.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/albatul-alghamdi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/alhanouf-alsolami.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/alhanouf-alsuwailem.html</loc></url>
@@ -1611,4 +1605,5 @@
   <url><loc>https://saudiaiatlas.com/p/mohammed-alsobay.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/ahmed-b-altamimi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/majid-altamimi.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/latifah-almuqren.html</loc></url>
 </urlset>
