@@ -2,7 +2,7 @@
    AtlasViz.paths(el, {lang, people:[{pi,bachelor,phd,now}], cname, onPick}) — plain JS, needs global d3 v7. */
 (function () {
   window.AtlasViz = window.AtlasViz || {};
-  var GREEN = '#00694d', BLUE = '#38658c', GREY = '#788780', SURF = '#ffffff';
+  var GREEN = '#0b4f3c', BLUE = '#38658c', GREY = '#788780', SURF = '#ffffff';
   var INK = 'var(--ink, #1f2a24)', MUTE = 'var(--mute, #5d6b63)';
   var OTHER = '~other', NK = '~nk', NW = 10, GAP = 2, KEEP = 5;
   var SHORT = { US: ['أمريكا', 'USA'], GB: ['بريطانيا', 'UK'], AE: ['الإمارات', 'UAE'] };
