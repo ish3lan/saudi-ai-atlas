@@ -79,6 +79,9 @@
   <url><loc>https://saudiaiatlas.com/institutions/najran-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/daldata-ai.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/the-university-of-melbourne.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/institutions/coeia.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/institutions/curtin-university.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/institutions/university-college-london.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/heinrich-heine-university-dusseldorf.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/general-organization-for-social-insurance.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/north-carolina-state-university.html</loc></url>
@@ -89,7 +92,6 @@
   <url><loc>https://saudiaiatlas.com/institutions/public-health-specialists.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/jubail-industrial-college.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/trinity-college-dublin.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/institutions/university-college-london.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/almaarefa-university.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/imperial-college-london.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/education-and-training-evaluation-commission-etec.html</loc></url>
@@ -145,6 +147,7 @@
   <url><loc>https://saudiaiatlas.com/institutions/harvard-medical-school.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/amazon-web-services.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/johns-hopkins-university.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/institutions/university-college-dublin.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/lucidya.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/microsoft-research-nyc.html</loc></url>
   <url><loc>https://saudiaiatlas.com/institutions/</loc></url>
@@ -154,8 +157,8 @@
   <url><loc>https://saudiaiatlas.com/topics/optimization-efficient-ml.html</loc></url>
   <url><loc>https://saudiaiatlas.com/topics/generative-models.html</loc></url>
   <url><loc>https://saudiaiatlas.com/topics/theory-statistics.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/topics/graphs-geometric-dl.html</loc></url>
   <url><loc>https://saudiaiatlas.com/topics/reinforcement-learning.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/topics/graphs-geometric-dl.html</loc></url>
   <url><loc>https://saudiaiatlas.com/topics/robotics-embodied-ai.html</loc></url>
   <url><loc>https://saudiaiatlas.com/topics/other-ml.html</loc></url>
   <url><loc>https://saudiaiatlas.com/topics/</loc></url>
@@ -661,6 +664,10 @@
   <url><loc>https://saudiaiatlas.com/p/yara-alzahrani.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/hamed-mohammed-alkharsh.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/omar-f-alaskar.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/ali-aldakheel.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/azzah-allahim.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/mshari-alsirhni.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/mohammed-alshaalan.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/hasan-algafri.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/yazeed-masaud-alkhrijah.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/mohamad-a-alawad.html</loc></url>
@@ -847,7 +854,6 @@
   <url><loc>https://saudiaiatlas.com/p/ali-alammari.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/zaki-alawami.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/sultan-albarakati.html</loc></url>
-  <url><loc>https://saudiaiatlas.com/p/mohammed-alshaalan.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/sultan-alshehri.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/ghadah-alosaimi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/maha-alsayyari.html</loc></url>
@@ -1586,6 +1592,11 @@
   <url><loc>https://saudiaiatlas.com/p/asma-alkhaldi.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/layan-al-abdullatef.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/yasir-ghunaim.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/maha-alamri.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/ayman-alghamdi.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/sultan-asiri.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/elham-abdullah-alghamdi.html</loc></url>
+  <url><loc>https://saudiaiatlas.com/p/khulood-alyahya.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/adel-f-ahmed.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/asma-z-yamani.html</loc></url>
   <url><loc>https://saudiaiatlas.com/p/faisal-mirza.html</loc></url>
