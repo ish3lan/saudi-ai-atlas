@@ -1045,6 +1045,7 @@ main>.sitefoot{margin:56px calc(-1*var(--gut)) -80px}
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let ar = document.documentElement.lang === "ar";
   const t = (arabic, english) => ar ? arabic : english;
+  const monthYear = (y, m) => new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(t("ar-u-ca-gregory-nu-latn", "en-GB"), { month: "long", year: "numeric", timeZone: "UTC" });
   const years = (a, b) => a === b ? String(a) : a + "–" + b;
   const range = (a, b) => Array.from({
     length: Math.max(0, b - a + 1)
@@ -1488,6 +1489,7 @@ main>.sitefoot{margin:56px calc(-1*var(--gut)) -80px}
         homes: new Set(),
         abroad: false,
         last: 0,
+        mon: 0,
         first: 9999,
         fc: new Map()
       });
@@ -1501,7 +1503,9 @@ main>.sitefoot{margin:56px calc(-1*var(--gut)) -80px}
       }
       if (home) o.homes.add(home);
       if (cc && cc !== "SA") o.abroad = true;
-      if (y > o.last) o.last = y;
+      const m = P.mon?.[ki] || 0;
+      if (y > o.last) { o.last = y; o.mon = m; }
+      else if (y === o.last && m > o.mon) o.mon = m;
       if (y < o.first) o.first = y;
     }
     const preOnly = new Set();
@@ -2891,7 +2895,7 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
       full = qmatchAny(q, true);
     const sort = $("sort").value,
       compare = sort === "name" ? (a, b) => a.name.localeCompare(b.name) : sort === "recent" ?
-      (a, b) => b.last - a.last || b.n - a.n : (a, b) => b.n - a.n || a.name.localeCompare(b.name);
+      (a, b) => b.last - a.last || b.mon - a.mon || a.name.localeCompare(b.name) : (a, b) => b.n - a.n || a.name.localeCompare(b.name);
     result = (match ? F.list.filter(o => match(o.pi, P.allKeys[o.pi])) : F.list.slice()).sort(compare);
     C.base = result;
     if (C.group) result = result.filter(C.group[0] === "set" ? o => C.group[2].has(o.pi) : C.group[0] === "pinst" ? (ps => o => ps.has(o.pi))(instPeople(C.group[1])) : o => gkey(o, C.group[0]) === C.group[1]);
@@ -2938,7 +2942,7 @@ ${[...c.insts].sort((a,b)=>b[1].size-a[1].size).map(([i,set])=>
     if ($("dir-pre")) $("dir-pre").onclick = includeAll;
     $("rows").innerHTML = result.slice(0, shown).map(o => `<button type="button" class="row" data-pi="${o.pi}">${avatar(o.pi)}
 <span class="rn">${isolated(o.name)}${P.ar?.[o.pi]?` <small class="arname" lang="ar" dir="rtl">${esc(P.ar[o.pi])}</small>`:""}</span><span class="place">${isolated(ishort(o.inst))}${o.insts.size>1?" "+latin("+"+(o.insts.size-1)):""}</span>
-<span class="rm">${esc(fshort(o.field))}</span><span class="rc">${plural(o.n,"paper")}<small>${latin(years(o.first,o.last))}</small></span>
+<span class="rm">${esc(fshort(o.field))}</span><span class="rc">${plural(o.n,"paper")}<small>${$("sort").value === "recent" && o.mon ? monthYear(o.last, o.mon) : latin(years(o.first,o.last))}</small></span>
 <span class="arr" aria-hidden="true">${t("←","→")}</span></button>`).join("") ||
       `<p class="foot">${t("لا توجد نتائج ضمن التصفية.","No results in this selection.")} <button type="button" class="textlink" data-act="form">${t("إضافة اسم","Add an entry")}</button></p>`;
     $("more").hidden = result.length <= shown;
